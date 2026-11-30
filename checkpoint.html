@@ -10,7 +10,9 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 19% -10%, #ffefc9 0,transparent 42%),linear-gradient(145deg,#f8f7f1,#f3f6f0);min-height:100vh}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
-    .shell{max-width:1480px;margin:auto;padding:28px clamp(24px,3vw,44px) 42px}
+    .shell{max-width:1560px;margin:auto;padding:14px clamp(24px,3vw,44px) 24px}
+    .shell .topbar{margin-bottom:14px}
+    .shell .subtitle{margin-bottom:16px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
     .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
@@ -92,7 +94,12 @@
     .error{z-index:8}
     @media(max-width:1020px){.sidebar{display:flex;flex-direction:column}}
     @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px}.scene{height:430px}}
-    #fullscreenBtn{white-space:nowrap}
+    .workspace-notes{display:grid;gap:4px;margin-top:14px}
+    @media(min-width:1021px){
+      .workspace{align-items:stretch}
+      .viewer-card{display:flex;flex-direction:column}
+      .viewer-card .scene{flex:1;min-height:540px}
+    }
     @media(prefers-reduced-motion:reduce){.pet-sprite,#staticPet{transition:none!important}}
   </style>
 </head>
@@ -100,7 +107,6 @@
   <main class="shell">
     <div class="topbar">
       <div class="brand"><span class="brand-mark">✿</span><span><strong>Nailong Buddy</strong><small>Character Lab / V0.3 · 2.5D</small></span></div>
-      <button class="link-btn" id="fullscreenBtn" type="button" hidden>Layar penuh</button>
     </div>
     <h1>Same Nailong. More alive. ✨</h1>
     <p class="subtitle">Karakter Nailong langsung tampil tanpa upload. Gerak 2.5D tetap aktif bahkan saat spritesheet online tidak tersedia.</p>
@@ -172,9 +178,11 @@
           <p class="motion-note">Bandingkan ON/OFF. Motion 60 FPS membuat tubuh lebih hidup, sementara frame pose asli tetap terbatas.</p>
           <div class="switch-line"><span>Play once (Wave / Jump)</span><label class="switch"><input type="checkbox" id="oneShotToggle" checked/><span></span></label></div>
         </section>
-        <div class="notice"><span>🧪</span><span><b>Prototype, belum final.</b> Repo belum menyediakan pose duduk membaca dan tidur. Aset ini untuk evaluasi visual, bukan bukti kepemilikan hak IP Nailong.</span></div>
-        <div class="status-note" id="assetStatus" aria-live="polite">Nailong terlihat. Mencoba memuat animasi lengkap…</div>
       </aside>
+    </div>
+    <div class="workspace-notes">
+      <div class="notice"><span>🧪</span><span><b>Prototype, belum final.</b> Repo belum menyediakan pose duduk membaca dan tidur. Aset ini untuk evaluasi visual, bukan bukti kepemilikan hak IP Nailong.</span></div>
+      <div class="status-note" id="assetStatus" aria-live="polite">Nailong terlihat. Mencoba memuat animasi lengkap…</div>
     </div>
     <footer class="source-footer">Aset referensi: <a href="https://github.com/erich207/nailong-codex-pet" target="_blank" rel="noopener noreferrer">erich207/nailong-codex-pet ↗</a> · Unofficial fan-made artwork · Nailong Buddy V0.3 2.5D</footer>
   </main>
@@ -346,28 +354,6 @@ $('pomodoroDurations').addEventListener('submit', event => {
 });
 renderPomodoro();
 
-const fullscreenButton = $('fullscreenBtn');
-const fullscreenTarget = window.frameElement ?? document.documentElement;
-const fullscreenDocument = fullscreenTarget.ownerDocument;
-if (fullscreenDocument.fullscreenEnabled) {
-  fullscreenButton.hidden = false;
-  fullscreenDocument.addEventListener('fullscreenchange', () => {
-    fullscreenButton.textContent = fullscreenDocument.fullscreenElement === fullscreenTarget
-      ? 'Keluar layar penuh'
-      : 'Layar penuh';
-  });
-  fullscreenButton.addEventListener('click', async () => {
-    try {
-      if (fullscreenDocument.fullscreenElement === fullscreenTarget) {
-        await fullscreenDocument.exitFullscreen();
-      } else {
-        await fullscreenTarget.requestFullscreen();
-      }
-    } catch {
-      fullscreenButton.textContent = 'Coba lagi';
-    }
-  });
-}
 window.addEventListener('resize',resize);
 resize();refreshMotion();tryLoad();requestAnimationFrame(animate);
 })();

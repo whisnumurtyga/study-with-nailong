@@ -14,9 +14,9 @@ st.html("""
                         linear-gradient(145deg, #f8f7f1, #f3f6f0);
         }
         [data-testid="stHeader"] { background: transparent; }
-        [data-testid="stMainBlockContainer"] { padding: 3.5rem 0 0; }
+        [data-testid="stMainBlockContainer"] { padding: 2.75rem 0 0; }
         iframe[title="Study with Nailong — Character Lab"] {
-            min-height: calc(100dvh - 3.5rem);
+            min-height: calc(100dvh - 2.75rem);
         }
     </style>
 """)
