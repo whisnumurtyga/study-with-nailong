@@ -12,7 +12,7 @@
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
     .shell{max-width:1560px;margin:auto;padding:14px clamp(24px,3vw,44px) 24px}
     .shell .topbar{margin-bottom:14px}
-    .shell .subtitle{margin-bottom:16px}
+    .shell h1{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
     .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
@@ -98,7 +98,22 @@
     @media(min-width:1021px){
       .workspace{align-items:stretch}
       .viewer-card{display:flex;flex-direction:column}
-      .viewer-card .scene{flex:1;min-height:540px}
+      .viewer-card .scene{flex:1;min-height:415px}
+      .viewer-header{padding-block:12px}
+      .scene-footer{padding-block:10px}
+      .sidebar{gap:12px}
+      .sidebar-card{padding:14px 18px}
+      .section-header{margin-bottom:9px}
+      .timer-face{margin:8px 0;padding:7px 12px;gap:7px}
+      .timer-main{font-size:40px}
+      .timer-settings{margin-top:8px;padding-top:7px}
+      .pose-grid{gap:6px}
+      .pose-btn{min-height:46px;flex-direction:row;gap:5px;padding:5px}
+      .pose-btn .emoji{font-size:19px}
+      .control-line{margin:9px 0 3px}
+      .switch-line{margin-top:8px}
+      .motion-compare{margin-top:8px}
+      .motion-note{margin-top:6px}
     }
     @media(prefers-reduced-motion:reduce){.pet-sprite,#staticPet{transition:none!important}}
   </style>
@@ -109,7 +124,6 @@
       <div class="brand"><span class="brand-mark">✿</span><span><strong>Nailong Buddy</strong><small>Character Lab / V0.3 · 2.5D</small></span></div>
     </div>
     <h1>Same Nailong. More alive. ✨</h1>
-    <p class="subtitle">Karakter Nailong langsung tampil tanpa upload. Gerak 2.5D tetap aktif bahkan saat spritesheet online tidak tersedia.</p>
     <div class="workspace">
       <section class="viewer-card">
         <div class="viewer-header">
@@ -175,7 +189,6 @@
           <div class="switch-line"><span>2.5D smooth motion</span><label class="switch"><input type="checkbox" id="motionToggle" checked/><span></span></label></div>
           <div class="switch-line"><span>Room parallax</span><label class="switch"><input type="checkbox" id="parallaxToggle" checked/><span></span></label></div>
           <div class="motion-compare"><button id="compareBtn" class="primary">2.5D: ON</button><button id="resetPose" class="secondary">↻ Reset pose</button></div>
-          <p class="motion-note">Bandingkan ON/OFF. Motion 60 FPS membuat tubuh lebih hidup, sementara frame pose asli tetap terbatas.</p>
           <div class="switch-line"><span>Play once (Wave / Jump)</span><label class="switch"><input type="checkbox" id="oneShotToggle" checked/><span></span></label></div>
         </section>
       </aside>
