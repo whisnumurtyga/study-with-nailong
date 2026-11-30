@@ -10,7 +10,7 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 19% -10%, #ffefc9 0,transparent 42%),linear-gradient(145deg,#f8f7f1,#f3f6f0);min-height:100vh}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
-    .shell{max-width:1400px;margin:auto;padding:28px 34px 42px}
+    .shell{max-width:1680px;margin:auto;padding:28px clamp(20px,3vw,56px) 42px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
     .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
@@ -74,6 +74,7 @@
     .error{z-index:8}
     @media(max-width:1020px){.sidebar{display:flex;flex-direction:column}}
     @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px}.scene{height:430px}}
+    #fullscreenBtn{white-space:nowrap}
     @media(prefers-reduced-motion:reduce){.pet-sprite,#staticPet{transition:none!important}}
   </style>
 </head>
@@ -81,7 +82,7 @@
   <main class="shell">
     <div class="topbar">
       <div class="brand"><span class="brand-mark">✿</span><span><strong>Nailong Buddy</strong><small>Character Lab / V0.3 · 2.5D</small></span></div>
-      <div class="top-right"><span>Character-first prototype</span><span class="pill"><span class="dot"></span>Prototype local</span></div>
+      <button class="link-btn" id="fullscreenBtn" type="button" hidden>Layar penuh</button>
     </div>
     <h1>Same Nailong. More alive. ✨</h1>
     <p class="subtitle">Karakter Nailong langsung tampil tanpa upload. Gerak 2.5D tetap aktif bahkan saat atlas lokal tidak tersedia.</p>
@@ -187,6 +188,28 @@ $('atlasBtn').addEventListener('click',()=>{$('modal').classList.add('open');$('
 function closeModal(){$('modal').classList.remove('open');$('modal').setAttribute('aria-hidden','true');$('atlasBtn').focus();}
 $('modalClose').addEventListener('click',closeModal);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('open'))closeModal();});
 $('retrySprite').addEventListener('click',()=>{retryNo++;tryLoad(0);});
+const fullscreenButton = $('fullscreenBtn');
+const fullscreenTarget = window.frameElement ?? document.documentElement;
+const fullscreenDocument = fullscreenTarget.ownerDocument;
+if (fullscreenDocument.fullscreenEnabled) {
+  fullscreenButton.hidden = false;
+  fullscreenDocument.addEventListener('fullscreenchange', () => {
+    fullscreenButton.textContent = fullscreenDocument.fullscreenElement === fullscreenTarget
+      ? 'Keluar layar penuh'
+      : 'Layar penuh';
+  });
+  fullscreenButton.addEventListener('click', async () => {
+    try {
+      if (fullscreenDocument.fullscreenElement === fullscreenTarget) {
+        await fullscreenDocument.exitFullscreen();
+      } else {
+        await fullscreenTarget.requestFullscreen();
+      }
+    } catch {
+      fullscreenButton.textContent = 'Coba lagi';
+    }
+  });
+}
 window.addEventListener('resize',resize);
 resize();refreshMotion();tryLoad();requestAnimationFrame(animate);
 })();
