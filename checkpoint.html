@@ -210,6 +210,9 @@ let current='idle',frame=0,fps=Number($('speedSlider').value),lastSprite=perform
 const btns=[...document.querySelectorAll('[data-state]')];
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced){parallax=false;$('parallaxToggle').checked=false;}
+const idlePause = () => 18_000 + Math.random() * 14_000;
+let nextIdleGesture = performance.now() + idlePause();
+let returnPose = 'idle';
 function updateCell(){if(!loaded)return;const w=zone.clientWidth,h=zone.clientHeight;const l=layers[active];l.style.backgroundPosition=`${-frame*w}px ${-states[current].row*h}px`;$('frameInfo').textContent=`ROW ${String(states[current].row).padStart(2,'0')} · FRAME ${String(frame+1).padStart(2,'0')}/${String(states[current].frames).padStart(2,'0')}`;}
 function resize(){const w=zone.clientWidth,h=zone.clientHeight;layers.forEach(l=>l.style.backgroundSize=`${w*8}px ${h*11}px`);updateCell();}
 function tryLoad(index=0){if(index>=SOURCES.length){$('assetStatus').textContent='Fallback statis V0.2 aktif. Animasi pose asli butuh atlas dari GitHub.';$('frameInfo').textContent='60 FPS motion · fallback statis';$('error').style.display='none';return;}
@@ -220,12 +223,24 @@ function tryLoad(index=0){if(index>=SOURCES.length){$('assetStatus').textContent
  image.onerror=()=>{if(done)return;done=true;clearTimeout(timer);tryLoad(index+1);};image.src=url;
 }
 function say(s){bubble.textContent=s;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
-function pose(name){if(!states[name])return;const now=performance.now();current=name;frame=0;stateAt=now;lastSprite=now;timeoutAt=(states[name].once&&oneShot)?now+states[name].frames/fps*1000+240:0;
+function pose(name, {returnTo} = {}){
+ const now = performance.now();
+ current = name;
+ frame = 0;
+ stateAt = lastSprite = now;
+ returnPose = returnTo ?? 'idle';
+ timeoutAt = returnTo || (states[name].once && oneShot)
+   ? now + states[name].frames / fps * 1000 + 240
+   : 0;
+ if (name === 'idle') nextIdleGesture = now + idlePause();
  if(loaded){const next=1-active;layers[next].style.backgroundPosition=`0px ${-states[name].row*zone.clientHeight}px`;layers[active].classList.remove('active');layers[next].classList.add('active');active=next;}
  const data=states[name];$('stateName').textContent=data.title;$('stateDescription').textContent=data.subtitle;$('stateIcon').textContent=data.emoji;say(data.bubble);btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===name)));updateCell();}
 function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
  if(loaded&&now-lastSprite>=1000/fps){const steps=Math.floor((now-lastSprite)/(1000/fps));frame=(frame+Math.max(1,steps))%states[current].frames;lastSprite=now;updateCell();}
- if(timeoutAt&&now>=timeoutAt)pose('idle');
+ if(timeoutAt&&now>=timeoutAt)pose(returnPose);
+ if(current==='idle' && loaded && smooth && !document.hidden && now>=nextIdleGesture){
+   pose(Math.random() < .65 ? 'look' : 'waiting', {returnTo:'idle'});
+ }
  const t=now/1000,age=(now-stateAt)/1000;
  let x=0,y=0,rotation=0,sx=1,sy=1;
  if(smooth){
@@ -318,6 +333,7 @@ function updatePomodoro() {
       : 'Istirahat selesai. Siap lanjut fokus?';
     pomodoroStatus.hidden = false;
     resetPomodoro();
+    if (finishedFocus) pose('jump', {returnTo:'idle'});
     return;
   }
   renderPomodoro();
@@ -327,6 +343,13 @@ function updatePomodoro() {
 pomodoroToggle.addEventListener('click', () => {
   pomodoroStatus.hidden = true;
   if (pomodoroEnd === null) {
+    if (pomodoroRemaining === pomodoroSessionDuration) {
+      if (pomodoroMode.value === 'focus') {
+        pose('wave', {returnTo:'idle'});
+      } else {
+        pose('tired', {returnTo:'idle'});
+      }
+    }
     pomodoroEnd = Date.now() + pomodoroRemaining;
     updatePomodoro();
     return;
