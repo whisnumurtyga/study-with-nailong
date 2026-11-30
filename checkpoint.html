@@ -10,13 +10,13 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 19% -10%, #ffefc9 0,transparent 42%),linear-gradient(145deg,#f8f7f1,#f3f6f0);min-height:100vh}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
-    .shell{margin:auto;padding:28px clamp(24px,3vw,64px) 42px}
+    .shell{max-width:1480px;margin:auto;padding:28px clamp(24px,3vw,44px) 42px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
     .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
     .top-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#777f76}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #dce8dd;background:#f0f9f0;border-radius:99px;color:#458064;font-size:12px;font-weight:750;padding:7px 11px}.pill .dot{width:7px;height:7px;background:#63ac75;border-radius:50%}
     h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 11px;font-weight:850} .subtitle{margin:0 0 25px;color:#798079;font-size:14px;line-height:1.55}
-    .workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,29vw,520px);gap:23px;align-items:start}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:23px;align-items:start}
     .viewer-card,.sidebar-card{border:1px solid rgba(223,224,212,.96);background:var(--panel);box-shadow:var(--shadow);border-radius:25px;overflow:hidden}
     .viewer-header{padding:19px 21px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:850;color:#8b9183;text-transform:uppercase}.viewer-header h2{margin:5px 0 0;font-size:16px;font-weight:800;letter-spacing:-.4px}
     .link-btn{border:1px solid #e6e6de;background:#fff;border-radius:11px;padding:9px 12px;color:#687168;font-size:12px;font-weight:750}
@@ -44,7 +44,13 @@
     .sidebar{display:flex;flex-direction:column;gap:18px}.sidebar-card{padding:22px}.section-header{display:flex;align-items:start;justify-content:space-between;margin-bottom:17px}.section-header h3{margin:0;font-size:16px;letter-spacing:-.5px;font-weight:850}.section-header p{margin:5px 0 0;color:#94998e;font-size:12px}.mini-badge{font-size:10px;font-weight:800;padding:5px 8px;border-radius:7px;background:#f2f4ec;color:#7d9877}
     .pose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.pose-btn{border:1px solid #e8eae2;border-radius:14px;background:#fafbf9;min-height:79px;padding:11px 5px 9px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#68746c;transition:background .2s,border-color .2s,transform .2s}.pose-btn:hover:not(:disabled){transform:translateY(-2px);border-color:#b6d4bb}.pose-btn[aria-pressed="true"]{background:#edf8ef;border-color:#8abd98;box-shadow:inset 0 0 0 1px #a2c8aa;color:#397350}.pose-btn .emoji{font-size:25px}.pose-btn .name{font-size:11px;font-weight:800}.pose-btn:disabled{opacity:.43;cursor:not-allowed}.pose-btn .soon{font-size:8px;color:#b28d52;text-transform:uppercase;letter-spacing:.09em}
     .control-line{display:flex;align-items:center;justify-content:space-between;margin:16px 0 9px;color:#767d74;font-size:12px;font-weight:650}.control-line b{color:#46584c;font-variant-numeric:tabular-nums}.range{width:100%;accent-color:#699c78;cursor:pointer}.switch-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px;color:#737d72;font-size:12px}.switch{position:relative;width:39px;height:23px;display:inline-block}.switch input{opacity:0;width:0;height:0}.switch span{position:absolute;inset:0;background:#d8ded5;border-radius:99px;transition:.2s}.switch span:before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;background:white;border-radius:50%;box-shadow:0 1px 3px #0002;transition:.2s}.switch input:checked+span{background:#77a789}.switch input:checked+span:before{transform:translateX(16px)}
-    .timer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.timer-duration{border:1px solid #e1e8df;background:white;border-radius:9px;color:#547459;padding:8px 10px;font-size:11px;font-weight:800}.timer-main{text-align:center;font-size:58px;line-height:1.15;font-weight:780;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:#384d42;padding:9px 0 13px}.timer-actions{display:grid;grid-template-columns:1fr 46px;gap:9px}.primary{border:0;border-radius:12px;background:#377a54;color:white;font-weight:800;font-size:12px;padding:14px}.primary:hover{background:#286747}.secondary{border:1px solid #e0e8df;border-radius:12px;background:#fff;color:#759080;font-size:21px}.helper{font-size:11px;color:#92988e;line-height:1.6;margin:14px 0 0}
+    .pomodoro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 15px 12px;padding:10px 12px;border:1px solid #e2e8df;border-radius:14px;background:#f7faf5}
+    .pomodoro h3{margin:0;font-size:13px}
+    .timer-duration{border:1px solid #e1e8df;background:white;border-radius:9px;color:#466650;padding:7px;font:inherit;font-size:12px}
+    .timer-main{margin-left:auto;text-align:center;font-size:26px;line-height:1;font-weight:780;font-variant-numeric:tabular-nums;color:#384d42}
+    .timer-actions{display:flex;gap:6px}.timer-actions button{padding:8px 10px}
+    .primary{border:0;border-radius:12px;background:#377a54;color:white;font-weight:800;font-size:12px;padding:14px}.primary:hover{background:#286747}
+    .timer-status{flex-basis:100%;margin:0;font-size:12px;color:#466650}
     .notice{display:flex;gap:9px;align-items:flex-start;border-radius:12px;background:#fff8e9;border:1px solid #f2e7ca;color:#9a7d4c;padding:12px;font-size:11px;line-height:1.5}.notice b{color:#786038}
     .source-footer{margin-top:24px;text-align:center;color:#a1a39a;font-size:11px}.source-footer a{color:#688872;text-decoration:none}.source-footer a:hover{text-decoration:underline}
     .modal{position:fixed;inset:0;background:#222e27a8;display:none;align-items:center;justify-content:center;padding:25px;z-index:10;backdrop-filter:blur(5px)}.modal.open{display:flex}.modal-card{background:#fff;border-radius:21px;max-width:940px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 40px 100px #0002;overflow:hidden}.modal-header{padding:19px 22px;border-bottom:1px solid #ecece7;display:flex;align-items:center;justify-content:space-between}.modal-header h3{margin:0;font-size:16px}.modal-scroll{overflow:auto;padding:20px}.sheet-img{display:block;width:min(100%,750px);height:auto;margin:0 auto;background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50%/16px 16px;object-fit:contain}.modal-note{color:#858b82;font-size:12px;margin-top:11px;line-height:1.6}.close-btn{width:36px;height:36px;border-radius:10px;border:1px solid #e8e8e4;background:white;font-size:22px}
@@ -73,7 +79,7 @@
     @keyframes bubble-pop{0%{transform:translateY(8px) scale(.96);opacity:.5}100%{transform:none;opacity:1}}
     .error{z-index:8}
     @media(max-width:1020px){.sidebar{display:flex;flex-direction:column}}
-    @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px}.scene{height:430px}}
+    @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px}.scene{height:430px}.pomodoro{margin-inline:10px}.timer-main{margin-left:0;font-size:26px}.timer-actions{margin-left:auto}}
     #fullscreenBtn{white-space:nowrap}
     @media(prefers-reduced-motion:reduce){.pet-sprite,#staticPet{transition:none!important}}
   </style>
@@ -92,6 +98,19 @@
           <div><span class="eyebrow">Live character preview</span><h2>Cozy study corner <span style="font-size:16px">☀️</span></h2></div>
           <button class="link-btn" id="atlasBtn" type="button">▦ &nbsp; Inspect atlas</button>
         </div>
+        <section class="pomodoro" aria-labelledby="pomodoroTitle">
+          <h3 id="pomodoroTitle">Pomodoro</h3>
+          <select class="timer-duration" id="pomodoroMode" aria-label="Jenis sesi Pomodoro">
+            <option value="focus">Fokus · 25 mnt</option>
+            <option value="break">Istirahat · 5 mnt</option>
+          </select>
+          <span class="timer-main" id="pomodoroTime" role="timer" aria-label="Waktu tersisa">25:00</span>
+          <div class="timer-actions">
+            <button class="primary" id="pomodoroToggle" type="button">Mulai</button>
+            <button class="link-btn" id="pomodoroReset" type="button">Reset</button>
+          </div>
+          <p class="timer-status" id="pomodoroStatus" role="status" hidden></p>
+        </section>
         <div class="scene" id="scene">
           <div class="window"><div class="sun"></div><div class="cloud"></div></div>
           <div class="shelf"></div><div class="book-spines"><i></i><i></i><i></i><i></i></div><div class="poster"></div>
@@ -118,8 +137,8 @@
             <button class="pose-btn" data-state="walkLeft" aria-pressed="false"><span class="emoji">⬅️</span><span class="name">Walk ←</span></button>
             <button class="pose-btn" data-state="look" aria-pressed="false"><span class="emoji">👀</span><span class="name">Look around</span></button>
           </div>
-          <div class="control-line"><span>Animation speed</span><b id="speedText">8 FPS</b></div>
-          <input id="speedSlider" class="range" type="range" min="2" max="15" step="1" value="8" aria-label="Kecepatan animasi" />
+          <div class="control-line"><span>Animation speed</span><b id="speedText">5 FPS</b></div>
+          <input id="speedSlider" class="range" type="range" min="2" max="15" step="1" value="5" aria-label="Kecepatan animasi" />
           <div class="switch-line"><span>2.5D smooth motion</span><label class="switch"><input type="checkbox" id="motionToggle" checked/><span></span></label></div>
           <div class="switch-line"><span>Room parallax</span><label class="switch"><input type="checkbox" id="parallaxToggle" checked/><span></span></label></div>
           <div class="motion-compare"><button id="compareBtn" class="primary">2.5D: ON</button><button id="resetPose" class="secondary">↻ Reset pose</button></div>
@@ -139,10 +158,10 @@
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), layers=[$('spriteA'),$('spriteB')], shadow=$('petShadow'), bubble=$('speech');
 const SOURCES=['assets/spritesheet.webp','spritesheet.webp','https://cdn.jsdelivr.net/gh/erich207/nailong-codex-pet@main/spritesheet.webp','https://raw.githubusercontent.com/erich207/nailong-codex-pet/main/spritesheet.webp','https://github.com/erich207/nailong-codex-pet/raw/refs/heads/main/spritesheet.webp'];
 const states={idle:{row:0,frames:7,title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{row:3,frames:4,title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{row:4,frames:5,title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{row:6,frames:6,title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{row:8,frames:6,title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{row:5,frames:8,title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{row:1,frames:8,title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{row:2,frames:8,title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{row:9,frames:8,title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
-let current='idle',frame=0,fps=8,lastSprite=performance.now(),stateAt=performance.now(),lastNow=performance.now(),loaded=false,active=0,smooth=true,parallax=true,mouseX=0,mouseY=0,px=0,py=0,timeoutAt=0,retryNo=0,oneShot=true;
+let current='idle',frame=0,fps=Number($('speedSlider').value),lastSprite=performance.now(),stateAt=performance.now(),lastNow=performance.now(),loaded=false,active=0,smooth=true,parallax=true,mouseX=0,mouseY=0,px=0,py=0,timeoutAt=0,retryNo=0,oneShot=true;
 const btns=[...document.querySelectorAll('[data-state]')];
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduced){smooth=false;parallax=false;$('motionToggle').checked=false;$('parallaxToggle').checked=false;}
+if(reduced){parallax=false;$('parallaxToggle').checked=false;}
 function updateCell(){if(!loaded)return;const w=zone.clientWidth,h=zone.clientHeight;const l=layers[active];l.style.backgroundPosition=`${-frame*w}px ${-states[current].row*h}px`;$('frameInfo').textContent=`ROW ${String(states[current].row).padStart(2,'0')} · FRAME ${String(frame+1).padStart(2,'0')}/${String(states[current].frames).padStart(2,'0')}`;}
 function resize(){const w=zone.clientWidth,h=zone.clientHeight;layers.forEach(l=>l.style.backgroundSize=`${w*8}px ${h*11}px`);updateCell();}
 function tryLoad(index=0){if(index>=SOURCES.length){$('assetStatus').textContent='Fallback statis V0.2 aktif. Animasi pose asli butuh atlas dari GitHub.';$('frameInfo').textContent='60 FPS motion · fallback statis';$('error').style.display='none';return;}
@@ -177,7 +196,7 @@ function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));last
  requestAnimationFrame(animate);
 }
 btns.forEach(b=>b.addEventListener('click',()=>pose(b.dataset.state)));
-$('speedSlider').value=8;$('speedText').textContent='8 FPS';$('speedSlider').addEventListener('input',e=>{fps=Number(e.target.value);$('speedText').textContent=fps+' FPS';});
+$('speedSlider').addEventListener('input',e=>{fps=Number(e.target.value);$('speedText').textContent=fps+' FPS';});
 function refreshMotion(){smooth=$('motionToggle').checked;$('compareBtn').textContent=smooth?'2.5D: ON':'2.5D: OFF';$('compareBtn').classList.toggle('primary',smooth);}
 $('motionToggle').addEventListener('change',refreshMotion);$('parallaxToggle').addEventListener('change',e=>{parallax=e.target.checked;if(!parallax){mouseX=mouseY=0;}});
 $('compareBtn').addEventListener('click',()=>{$('motionToggle').checked=!$('motionToggle').checked;refreshMotion();});$('resetPose').addEventListener('click',()=>pose('idle'));
@@ -188,6 +207,76 @@ $('atlasBtn').addEventListener('click',()=>{$('modal').classList.add('open');$('
 function closeModal(){$('modal').classList.remove('open');$('modal').setAttribute('aria-hidden','true');$('atlasBtn').focus();}
 $('modalClose').addEventListener('click',closeModal);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('open'))closeModal();});
 $('retrySprite').addEventListener('click',()=>{retryNo++;tryLoad(0);});
+
+const pomodoroMode = $('pomodoroMode');
+const pomodoroTime = $('pomodoroTime');
+const pomodoroToggle = $('pomodoroToggle');
+const pomodoroStatus = $('pomodoroStatus');
+const pomodoroDurations = {focus: 25 * 60_000, break: 5 * 60_000};
+let pomodoroRemaining = pomodoroDurations[pomodoroMode.value];
+let pomodoroEnd = null;
+let pomodoroTick = null;
+
+function renderPomodoro() {
+  const seconds = Math.ceil(pomodoroRemaining / 1000);
+  const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const secondsText = String(seconds % 60).padStart(2, '0');
+  pomodoroTime.textContent = `${minutesText}:${secondsText}`;
+  if (pomodoroEnd !== null) {
+    pomodoroToggle.textContent = 'Jeda';
+  } else {
+    pomodoroToggle.textContent = pomodoroRemaining === pomodoroDurations[pomodoroMode.value]
+      ? 'Mulai'
+      : 'Lanjut';
+  }
+}
+
+function resetPomodoro() {
+  clearTimeout(pomodoroTick);
+  pomodoroEnd = null;
+  pomodoroRemaining = pomodoroDurations[pomodoroMode.value];
+  renderPomodoro();
+}
+
+function updatePomodoro() {
+  clearTimeout(pomodoroTick);
+  if (pomodoroEnd === null) return;
+  pomodoroRemaining = Math.max(0, pomodoroEnd - Date.now());
+  if (pomodoroRemaining === 0) {
+    const finishedFocus = pomodoroMode.value === 'focus';
+    pomodoroMode.value = finishedFocus ? 'break' : 'focus';
+    pomodoroStatus.textContent = finishedFocus
+      ? 'Sesi fokus selesai. Waktunya istirahat.'
+      : 'Istirahat selesai. Siap lanjut fokus?';
+    pomodoroStatus.hidden = false;
+    resetPomodoro();
+    return;
+  }
+  renderPomodoro();
+  pomodoroTick = setTimeout(updatePomodoro, pomodoroRemaining % 1000 || 1000);
+}
+
+pomodoroToggle.addEventListener('click', () => {
+  pomodoroStatus.hidden = true;
+  if (pomodoroEnd === null) {
+    pomodoroEnd = Date.now() + pomodoroRemaining;
+    updatePomodoro();
+    return;
+  }
+  updatePomodoro();
+  clearTimeout(pomodoroTick);
+  pomodoroEnd = null;
+  renderPomodoro();
+});
+
+function restartPomodoro() {
+  pomodoroStatus.hidden = true;
+  resetPomodoro();
+}
+pomodoroMode.addEventListener('change', restartPomodoro);
+$('pomodoroReset').addEventListener('click', restartPomodoro);
+document.addEventListener('visibilitychange', updatePomodoro);
+
 const fullscreenButton = $('fullscreenBtn');
 const fullscreenTarget = window.frameElement ?? document.documentElement;
 const fullscreenDocument = fullscreenTarget.ownerDocument;
