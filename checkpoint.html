@@ -211,12 +211,29 @@ const btns=[...document.querySelectorAll('[data-state]')];
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced){parallax=false;$('parallaxToggle').checked=false;}
 const idlePause = () => 18_000 + Math.random() * 14_000;
-const idleRoutines = [
-  ['look', 'review'],
-  ['waiting', 'wave'],
-  ['tired', 'jump'],
-  ['review', 'look', 'wave'],
-  ['look', 'jump', 'waiting'],
+const idleStories = [
+  [
+    {pose:'look', line:'Eh, ada suara dari jendela.'},
+    {pose:'review', line:'Oh, cuma angin. Lanjut belajar, yuk.'},
+  ],
+  [
+    {pose:'waiting', line:'Kamu lagi fokus. Aku tunggu di sini.'},
+    {pose:'wave', line:'Kalau butuh teman, aku di sini ya.'},
+  ],
+  [
+    {pose:'tired', line:'Duduk lama bikin aku ngantuk…'},
+    {pose:'jump', line:'Hop! Nah, melek lagi.'},
+  ],
+  [
+    {pose:'review', line:'Hmm, bagian ini kok susah, ya?'},
+    {pose:'look', line:'Coba baca lagi dari awal…'},
+    {pose:'jump', line:'Aha! Aku ngerti sekarang!'},
+  ],
+  [
+    {pose:'look', line:'Wah, kita masih belajar bareng.'},
+    {pose:'wave', line:'Semangat! Satu halaman lagi.'},
+    {pose:'waiting', line:'Oke, aku ikut tenang dulu.'},
+  ],
 ];
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
@@ -240,7 +257,7 @@ function pose(name, {returnTo, ambient = false} = {}){
  stateAt = lastSprite = now;
  returnPose = returnTo ?? 'idle';
  timeoutAt = returnTo || (states[name].once && oneShot)
-   ? now + states[name].frames / fps * 1000 + 240
+   ? now + Math.max(ambient ? 2_400 : 0, states[name].frames / fps * 1000 + 240)
    : 0;
  if (name === 'idle') nextIdleGesture = now + idlePause();
  if(loaded){const next=1-active;layers[next].style.backgroundPosition=`0px ${-states[name].row*zone.clientHeight}px`;layers[active].classList.remove('active');layers[next].classList.add('active');active=next;}
@@ -248,7 +265,8 @@ function pose(name, {returnTo, ambient = false} = {}){
 function playIdleStep() {
  const next = idleSteps.shift();
  if (next && smooth) {
-  pose(next, {returnTo:'idle', ambient:true});
+  pose(next.pose, {returnTo:'idle', ambient:true});
+  say(next.line);
  } else {
   pose('idle');
  }
@@ -260,9 +278,9 @@ function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));last
    else pose(returnPose);
  }
  if(current==='idle' && loaded && smooth && !document.hidden && now>=nextIdleGesture){
-   const offset = 1 + Math.floor(Math.random() * (idleRoutines.length - 1));
-   idleRoutineIndex = (idleRoutineIndex + offset) % idleRoutines.length;
-   idleSteps = [...idleRoutines[idleRoutineIndex]];
+   const offset = 1 + Math.floor(Math.random() * (idleStories.length - 1));
+   idleRoutineIndex = (idleRoutineIndex + offset) % idleStories.length;
+   idleSteps = [...idleStories[idleRoutineIndex]];
    playIdleStep();
  }
  const t=now/1000,age=(now-stateAt)/1000;
