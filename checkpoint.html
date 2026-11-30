@@ -10,13 +10,13 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 19% -10%, #ffefc9 0,transparent 42%),linear-gradient(145deg,#f8f7f1,#f3f6f0);min-height:100vh}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
-    .shell{max-width:1400px;margin:auto;padding:28px 34px 42px}
+    .shell{margin:auto;padding:28px clamp(24px,3vw,64px) 42px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
     .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
     .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
     .top-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#777f76}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #dce8dd;background:#f0f9f0;border-radius:99px;color:#458064;font-size:12px;font-weight:750;padding:7px 11px}.pill .dot{width:7px;height:7px;background:#63ac75;border-radius:50%}
     h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 11px;font-weight:850} .subtitle{margin:0 0 25px;color:#798079;font-size:14px;line-height:1.55}
-    .workspace{display:grid;grid-template-columns: minmax(0,1.53fr) minmax(325px,.83fr);gap:23px;align-items:start}
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,29vw,520px);gap:23px;align-items:start}
     .viewer-card,.sidebar-card{border:1px solid rgba(223,224,212,.96);background:var(--panel);box-shadow:var(--shadow);border-radius:25px;overflow:hidden}
     .viewer-header{padding:19px 21px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:850;color:#8b9183;text-transform:uppercase}.viewer-header h2{margin:5px 0 0;font-size:16px;font-weight:800;letter-spacing:-.4px}
     .link-btn{border:1px solid #e6e6de;background:#fff;border-radius:11px;padding:9px 12px;color:#687168;font-size:12px;font-weight:750}
