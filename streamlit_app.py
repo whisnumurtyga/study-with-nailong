@@ -1,9 +1,11 @@
+from base64 import b64encode
 from pathlib import Path
 
 import streamlit as st
 
 
 CHECKPOINT_PATH = Path(__file__).resolve().with_name("checkpoint.html")
+READING_SPRITE = "other-assets/nailong-reading.png"
 
 st.set_page_config(page_title="Study with Nailong", page_icon="📚", layout="wide")
 
@@ -20,4 +22,7 @@ st.html("""
         }
     </style>
 """)
-st.iframe(CHECKPOINT_PATH, alt="Study with Nailong — Character Lab")
+checkpoint = CHECKPOINT_PATH.read_text(encoding="utf-8")
+reading_sprite = b64encode((CHECKPOINT_PATH.parent / READING_SPRITE).read_bytes()).decode("ascii")
+checkpoint = checkpoint.replace(READING_SPRITE, f"data:image/png;base64,{reading_sprite}")
+st.iframe(checkpoint, alt="Study with Nailong — Character Lab")
