@@ -22,7 +22,7 @@ st.html("""
     </style>
 """)
 checkpoint = CHECKPOINT_PATH.read_text(encoding="utf-8")
-for filename in ("nailong-standing.png", "nailong-reading.png"):
+for filename in ("nailong-standing.png", "nailong-reading.png", "nailong-jump-apex.png"):
     relative_path = f"other-assets/{filename}"
     sprite = b64encode((CHECKPOINT_PATH.parent / relative_path).read_bytes()).decode("ascii")
     checkpoint = checkpoint.replace(relative_path, f"data:image/png;base64,{sprite}")
