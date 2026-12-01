@@ -1,3 +1,4 @@
+from base64 import b64encode
 from pathlib import Path
 
 import streamlit as st
@@ -20,4 +21,9 @@ st.html("""
         }
     </style>
 """)
-st.iframe(CHECKPOINT_PATH, alt="Study with Nailong — Character Lab")
+checkpoint = CHECKPOINT_PATH.read_text(encoding="utf-8")
+for filename in ("nailong-standing.png", "nailong-reading.png"):
+    relative_path = f"other-assets/{filename}"
+    sprite = b64encode((CHECKPOINT_PATH.parent / relative_path).read_bytes()).decode("ascii")
+    checkpoint = checkpoint.replace(relative_path, f"data:image/png;base64,{sprite}")
+st.iframe(checkpoint, alt="Study with Nailong — Character Lab")
