@@ -81,7 +81,7 @@
     .pet-sprite.active{opacity:1}
     #staticPet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:99%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #866d4122);transition:opacity .25s}
     .has-atlas #staticPet{opacity:0;pointer-events:none}
-    .new-pet{display:none;position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 400%}
+    .new-pet{display:none;position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .new-character .pet-sprite,.new-character #staticPet,.new-character #atlasBtn,
     .new-character #assetStatus,.new-character #frameInfo,
     .new-character #speedSlider,.new-character .control-line{display:none}
@@ -232,14 +232,14 @@ const walkFrames = [[6,145],[13,155],[14,145],[13,155]];
 const newPoses = {
  idle:[[0,1000]],
  wave:[[0,80],[11,105],[2,120],[12,110],[2,125],[12,110],[2,115],[11,115],[0,120]],
- waiting:[[3,1850],[18,650],[3,650]],
- review:[[4,2700],[19,115],[4,680]],
- tired:[[5,1950],[20,180],[5,850]],
+ waiting:[[3,760],[25,450],[18,490],[3,740]],
+ review:[[4,800],[19,520],[22,440],[4,650]],
+ tired:[[5,820],[24,350],[20,460],[24,280],[5,650]],
  walkRight:walkFrames,
  walkLeft:walkFrames,
  look:[[0,360],[21,145],[7,430],[21,145],[0,320],[21,145,true],[7,430,true],[21,145,true]],
  jump:[[15,135],[16,120],[8,305],[16,120],[15,115],[0,85]],
- focus:[[9,6400],[17,230],[9,700]],
+ focus:[[9,1150],[17,145],[23,290],[17,110],[9,3300]],
 };
 const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
@@ -344,7 +344,7 @@ function renderNewPose(now, elapsed) {
  const [cell, , flip = false] = sprite;
  const mirrored = current === 'walkLeft' || flip;
  if (cell !== currentNewCell) {
-  newPet.style.backgroundPosition = `${cell % 6 * 20}% ${Math.floor(cell / 6) * 100 / 3}%`;
+  newPet.style.backgroundPosition = `${cell % 6 * 20}% ${Math.floor(cell / 6) * 25}%`;
   currentNewCell = cell;
  }
  if (mirrored !== newSpriteMirrored) {
