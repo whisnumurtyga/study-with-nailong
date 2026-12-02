@@ -81,9 +81,10 @@
     .pet-sprite.active{opacity:1}
     #staticPet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:99%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #866d4122);transition:opacity .25s}
     .has-atlas #staticPet{opacity:0;pointer-events:none}
-    .new-pet{display:none;position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:500% 200%}
+    .new-pet{display:none;position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 400%}
     .new-character .pet-sprite,.new-character #staticPet,.new-character #atlasBtn,
-    .new-character #assetStatus,.new-character #frameInfo{display:none}
+    .new-character #assetStatus,.new-character #frameInfo,
+    .new-character #speedSlider,.new-character .control-line{display:none}
     .new-character .new-pet{display:block}
     .pose-btn[hidden]{display:none}
     .character-mode{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px}
@@ -224,12 +225,28 @@ const btns=[...document.querySelectorAll('[data-state]')];
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced){parallax=false;$('parallaxToggle').checked=false;}
 const idlePause = () => 18_000 + Math.random() * 14_000;
-const newJumpDuration = 880;
 const newPet = $('newPet');
 const characterMode = $('characterMode');
-const newCells = {idle:0, wave:2, waiting:3, review:4, tired:5, walkRight:6, walkLeft:6, look:7, jump:8, focus:9};
+const walkFrames = [[6,145],[13,155],[14,145],[13,155]];
+// Each row holds [atlas cell, milliseconds, optional horizontal flip].
+const newPoses = {
+ idle:[[0,1000]],
+ wave:[[0,80],[11,105],[2,120],[12,110],[2,125],[12,110],[2,115],[11,115],[0,120]],
+ waiting:[[3,1850],[18,650],[3,650]],
+ review:[[4,2700],[19,115],[4,680]],
+ tired:[[5,1950],[20,180],[5,850]],
+ walkRight:walkFrames,
+ walkLeft:walkFrames,
+ look:[[0,360],[21,145],[7,430],[21,145],[0,320],[21,145,true],[7,430,true],[21,145,true]],
+ jump:[[15,135],[16,120],[8,305],[16,120],[15,115],[0,85]],
+ focus:[[9,6400],[17,230],[9,700]],
+};
+const newPoseDurations = Object.fromEntries(
+ Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
+);
+const blinkFrames = [[10,55],[1,110],[10,65]];
 let nextBlinkAt = performance.now() + 2600;
-let blinkUntil = 0;
+let blinkStartedAt = -Infinity;
 let currentNewCell = -1;
 let newSpriteMirrored = false;
 const idleStories = [
@@ -284,10 +301,10 @@ function pose(name, {returnTo, ambient = false} = {}){
  frame = 0;
  stateAt = lastSprite = now;
  returnPose = returnTo ?? 'idle';
+ const duration = characterMode.value === 'new' ? newPoseDurations[name] : states[name].frames / fps * 1000 + 240;
  timeoutAt = returnTo || (states[name].once && oneShot)
-   ? now + Math.max(ambient ? 2_400 : 0, states[name].frames / fps * 1000 + 240)
+   ? now + Math.max(ambient ? 2_400 : 0, duration)
    : 0;
- if (name === 'jump' && characterMode.value === 'new' && (returnTo || oneShot)) timeoutAt = now + newJumpDuration;
  if (name === 'idle') nextIdleGesture = now + idlePause();
  if(loaded){const next=1-active;layers[next].style.backgroundPosition=`0px ${-states[name].row*zone.clientHeight}px`;layers[active].classList.remove('active');layers[next].classList.add('active');active=next;}
  const data=states[name];$('stateName').textContent=data.title;$('stateDescription').textContent=data.subtitle;$('stateIcon').textContent=data.emoji;
@@ -302,27 +319,32 @@ function playIdleStep() {
   pose('idle');
  }
 }
-function renderNewPose(now, age, airborne) {
- const beat = Math.floor(age * fps);
- let cell = newCells[current];
- let mirrored = current === 'walkLeft';
+function frameAt(frames, elapsed) {
+ for (const sprite of frames) {
+  if (elapsed < sprite[1]) return sprite;
+  elapsed -= sprite[1];
+ }
+ return frames[frames.length - 1];
+}
+function newPoseElapsed(age) {
+ const duration = newPoseDurations[current];
+ const elapsed = age * 1000;
+ return states[current].once && timeoutAt ? Math.min(elapsed, duration - 1) : elapsed % duration;
+}
+function renderNewPose(now, elapsed) {
+ let sprite = frameAt(newPoses[current], elapsed);
  if (current === 'idle') {
   if (now >= nextBlinkAt && !document.hidden) {
-   blinkUntil = now + 125;
+   blinkStartedAt = now;
    nextBlinkAt = now + 2400 + Math.random() * 3100;
   }
-  if (now < blinkUntil) cell = 1;
- } else if (current === 'jump' && !airborne) {
-  cell = 0;
- } else if (current === 'wave' && beat % 4 === 3) {
-  cell = 0;
- } else if (current === 'look') {
-  const glance = Math.floor(age * fps / 2) % 4;
-  if (glance % 2 === 0) cell = 0;
-  mirrored = glance === 3;
+  const blinkAge = now - blinkStartedAt;
+  if (blinkAge < 230) sprite = frameAt(blinkFrames, blinkAge);
  }
+ const [cell, , flip = false] = sprite;
+ const mirrored = current === 'walkLeft' || flip;
  if (cell !== currentNewCell) {
-  newPet.style.backgroundPosition = `${cell % 5 * 25}% ${Math.floor(cell / 5) * 100}%`;
+  newPet.style.backgroundPosition = `${cell % 6 * 20}% ${Math.floor(cell / 6) * 100 / 3}%`;
   currentNewCell = cell;
  }
  if (mirrored !== newSpriteMirrored) {
@@ -332,7 +354,7 @@ function renderNewPose(now, age, airborne) {
 }
 function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));lastNow=now;
  const newMode = characterMode.value === 'new';
- if(loaded&&now-lastSprite>=1000/fps){const steps=Math.floor((now-lastSprite)/(1000/fps));frame=(frame+Math.max(1,steps))%states[current].frames;lastSprite=now;updateCell();}
+ if(!newMode&&loaded&&now-lastSprite>=1000/fps){const steps=Math.floor((now-lastSprite)/(1000/fps));frame=(frame+Math.max(1,steps))%states[current].frames;lastSprite=now;updateCell();}
  if(timeoutAt&&now>=timeoutAt){
    if(idleSteps.length && smooth) playIdleStep();
    else pose(returnPose);
@@ -344,6 +366,7 @@ function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));last
    playIdleStep();
  }
  const t=now/1000,age=(now-stateAt)/1000;
+ const elapsed = newMode ? newPoseElapsed(age) : 0;
  let x=0,y=0,rotation=0,sx=1,sy=1;
  if(smooth){
   y=-2.8*Math.sin(t*2.15);rotation=.9*Math.sin(t*1.22);sx=1+.006*Math.sin(t*2.2+1.2);sy=1+.010*Math.sin(t*2.15);
@@ -353,20 +376,20 @@ function animate(now){const dt=Math.min(.05,Math.max(0,(now-lastNow)/1000));last
   if(current==='jump'){const phase=(age*2.5)%1;const hop=Math.max(0,Math.sin(Math.PI*phase));y=-29*hop;sx=1-.033*hop+.035*(1-hop);sy=1+.065*hop-.04*(1-hop);rotation=2.8*Math.sin(age*7.0);}
   if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;x=dir*Math.min(age/1.6,1)*50;y=-3*Math.abs(Math.sin(age*10));rotation=2*Math.sin(age*10);}
  }
-  let airborne = false;
   if(current==='jump' && newMode){
-   const progress = (age * 1000 % newJumpDuration) / newJumpDuration;
-   const flight = Math.min(1, Math.max(0, (progress - .16) / .68));
+   const flight = Math.min(1, Math.max(0, (elapsed - 135) / 545));
    const hop = 4 * flight * (1 - flight);
-   const squash = Math.max(0, 1 - Math.abs(progress - .12) / .12)
-     + Math.max(0, 1 - Math.abs(progress - .88) / .12);
+   const squash = Math.max(0, 1 - Math.abs(elapsed - 82) / 82)
+     + Math.max(0, 1 - Math.abs(elapsed - 721) / 54);
    y = -46 * hop;
    sx = 1 + .09 * squash;
    sy = 1 - .11 * squash;
    rotation = 0;
-   airborne = flight > .09 && flight < .91;
   }
-  if(newMode) renderNewPose(now, age, airborne);
+  if (newMode && smooth && (current === 'walkLeft' || current === 'walkRight')) {
+   y = -4 * Math.abs(Math.sin(elapsed / newPoseDurations[current] * Math.PI * 2));
+  }
+  if(newMode) renderNewPose(now, elapsed);
   const ease=Math.min(1,dt*5);px+=(mouseX-px)*ease;py+=(mouseY-py)*ease;
  if(smooth&&parallax){rotation+=px*.8;x+=px*1.5;}
  rig.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rotation.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
