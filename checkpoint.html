@@ -73,7 +73,7 @@
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .pose-reset{margin-top:10px}
-    .scene{--nailong-size:1;min-height:calc(415px + max(0px,(var(--nailong-size) - 1) * 300px))}
+    .scene{--nailong-size:1;--character-room-min:calc(415px + max(0px,(var(--nailong-size) - 1) * 300px));min-height:var(--character-room-min)}
     #nailongSize{width:100%;margin:6px 0 0;accent-color:#377a54}
     #nailongSizeValue{font-variant-numeric:tabular-nums;color:#365540;font-weight:750}
     .speech.bubble-pop{animation:bubble-pop .33s cubic-bezier(.18,.8,.22,1.17)}
@@ -99,7 +99,7 @@
       .switch-line{margin-top:8px}
     }
     @media(min-width:1500px){
-      .viewer-card .scene{min-height:max(clamp(415px,calc(100vh - 360px),690px),calc(415px + max(0px,(var(--nailong-size) - 1) * 300px)))}
+      .viewer-card .scene{min-height:max(clamp(415px,calc(var(--browser-height,100vh) - 430px),690px),var(--character-room-min))}
       .sidebar-card:last-child{flex:1;display:flex;flex-direction:column}
       .pose-grid{flex:1}
       .pose-btn[data-state="focus"]{grid-column:1 / -1}
@@ -517,6 +517,15 @@ $('pomodoroDurations').addEventListener('submit', event => {
   $('pomodoroSettings').open = false;
 });
 renderPomodoro();
+
+// Streamlit sizes its iframe to the contents, so measure the outer viewport.
+const browserWindow = window.frameElement?.ownerDocument.defaultView ?? window;
+function updateBrowserHeight() {
+  scene.style.setProperty('--browser-height', browserWindow.innerHeight + 'px');
+}
+browserWindow.addEventListener('resize', updateBrowserHeight);
+window.addEventListener('pagehide', () => browserWindow.removeEventListener('resize', updateBrowserHeight), {once:true});
+updateBrowserHeight();
 
 requestAnimationFrame(animate);
 })();
