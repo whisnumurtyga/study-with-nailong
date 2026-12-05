@@ -300,34 +300,60 @@ const idleStories = [
 ];
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
-let idleSteps = [];
+const contextualStories = {
+ dust:[
+  {pose:'look',duration:1200,line:'Eh, apa tuh lewat?'},
+  {pose:'walkLeft',duration:1400,line:''},
+  {pose:'jump',duration:700,line:'Hap!'},
+  {pose:'review',duration:2100,line:'Oh... cuma debu layar.'},
+ ],
+ focus:[
+  {pose:'look',duration:1900,line:''},
+  {pose:'waiting',duration:1600,line:'Bagus, lagi serius nih.'},
+ ],
+ snack:[
+  {pose:'walkLeft',duration:1300,line:'Hmm, ada cemilan nggak ya?'},
+  {pose:'look',duration:1500,line:''},
+  {pose:'walkRight',duration:1300,line:'Nggak ada... minum air aja deh.'},
+  {pose:'waiting',duration:1800,line:'Kamu udah minum belum?'},
+ ],
+};
+const dustDelay = () => 360_000 + Math.random() * 30_000;
+let nextDustStory = performance.now() + dustDelay();
+let activeStory = null;
 let returnPose = 'idle';
 const manualPoseIdleDelay = 30_000;
 let manualPoseExpiresAt = 0;
 states.focus = {...states.review, title:'Fokus', subtitle:'Nailong ikut fokus', bubble:'Aku temenin kamu fokus, ya. 📚'};
-function say(s){bubble.textContent=s;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
-function pose(name, {returnTo, ambient = false} = {}){
- if (!ambient) idleSteps = [];
+function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
+function pose(name, {returnTo, ambient = false, duration} = {}){
+ if (!ambient) activeStory = null;
  manualPoseExpiresAt = 0;
  const now = performance.now();
  current = name;
  stateAt = now;
  returnPose = returnTo ?? 'idle';
- const duration = newPoseDurations[name];
+ const poseDuration = duration ?? Math.max(ambient ? 2_400 : 0, newPoseDurations[name]);
  timeoutAt = returnTo || states[name].once
-   ? now + Math.max(ambient ? 2_400 : 0, duration)
+   ? now + poseDuration
    : 0;
  if (name === 'idle') nextIdleGesture = now + idlePause();
  const data=states[name];$('stateName').textContent=data.title;$('stateDescription').textContent=data.subtitle;$('stateIcon').textContent=data.emoji;
  if(!ambient) say(name==='focus' ? 'Aku baca bareng kamu, ya. 📖' : data.bubble);
  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===name)));}
-function playIdleStep() {
- const next = idleSteps.shift();
+function startStory(steps, returnTo, phase = 'idle') {
+ activeStory = {steps:[...steps],returnTo,phase};
+ playStoryStep();
+}
+function playStoryStep() {
+ const next = activeStory.steps.shift();
  if (next) {
-  pose(next.pose, {returnTo:'idle', ambient:true});
+  pose(next.pose, {returnTo:activeStory.returnTo, ambient:true, duration:next.duration});
   say(next.line);
  } else {
-  pose('idle');
+  const end = activeStory.returnTo;
+  pose(end);
+  if (end === 'focus') say('');
  }
 }
 function frameAt(frames, elapsed) {
@@ -365,18 +391,22 @@ function renderNewPose(now, elapsed) {
 }
 function animate(now){
  if(timeoutAt&&now>=timeoutAt){
-   if(idleSteps.length) playIdleStep();
+   if(activeStory) playStoryStep();
    else pose(returnPose);
  }
  if (manualPoseExpiresAt && now >= manualPoseExpiresAt && !document.hidden) {
    if (pomodoroEnd !== null && pomodoroMode.value === 'focus') pose('focus');
    else pose('review', {returnTo:'idle'});
  }
- if(current==='idle' && !document.hidden && now>=nextIdleGesture){
-   const offset = 1 + Math.floor(Math.random() * (idleStories.length - 1));
-   idleRoutineIndex = (idleRoutineIndex + offset) % idleStories.length;
-   idleSteps = [...idleStories[idleRoutineIndex]];
-   playIdleStep();
+ if(!activeStory && current==='idle' && pomodoroEnd===null && !document.hidden && !letter.open){
+   if (now >= nextDustStory) {
+     nextDustStory = Infinity;
+     startStory(contextualStories.dust, 'idle');
+   } else if (now >= nextIdleGesture) {
+     const offset = 1 + Math.floor(Math.random() * (idleStories.length - 1));
+     idleRoutineIndex = (idleRoutineIndex + offset) % idleStories.length;
+     startStory(idleStories[idleRoutineIndex], 'idle');
+   }
  }
  const t=now/1000,age=(now-stateAt)/1000;
  const elapsed = newPoseElapsed(age);
@@ -409,6 +439,7 @@ function selectPose(name) {
   if (name !== 'idle') manualPoseExpiresAt = performance.now() + manualPoseIdleDelay;
 }
 function extendSelectedPose() {
+  nextDustStory = performance.now() + dustDelay();
   if (manualPoseExpiresAt) manualPoseExpiresAt = performance.now() + manualPoseIdleDelay;
 }
 document.addEventListener('pointerdown', extendSelectedPose);
@@ -494,6 +525,8 @@ let pomodoroSessionDuration = pomodoroDurations[pomodoroMode.value];
 let pomodoroRemaining = pomodoroSessionDuration;
 let pomodoroEnd = null;
 let pomodoroTick = null;
+let pomodoroStoryPlayed = false;
+let snackStoryAfter = 60_000;
 
 function renderPomodoro() {
   const seconds = Math.ceil(pomodoroRemaining / 1000);
@@ -515,7 +548,23 @@ function resetPomodoro() {
   pomodoroEnd = null;
   pomodoroSessionDuration = pomodoroDurations[pomodoroMode.value];
   pomodoroRemaining = pomodoroSessionDuration;
+  pomodoroStoryPlayed = false;
+  snackStoryAfter = Math.min(60_000 + Math.random() * 60_000, pomodoroSessionDuration - 7000);
   renderPomodoro();
+}
+
+function checkPomodoroStory() {
+  if (pomodoroStoryPlayed || activeStory || manualPoseExpiresAt || document.hidden || letter.open) return;
+  const elapsed = pomodoroSessionDuration - pomodoroRemaining;
+  if (pomodoroMode.value === 'focus' && current === 'focus' &&
+      elapsed >= pomodoroSessionDuration / 2 && pomodoroRemaining >= 4000) {
+    pomodoroStoryPlayed = true;
+    startStory(contextualStories.focus, 'focus', 'focus');
+  } else if (pomodoroMode.value === 'break' && current === 'idle' &&
+      elapsed >= Math.max(60_000, snackStoryAfter) && pomodoroRemaining >= 6500) {
+    pomodoroStoryPlayed = true;
+    startStory(contextualStories.snack, 'idle', 'break');
+  }
 }
 
 function updatePomodoro() {
@@ -531,14 +580,16 @@ function updatePomodoro() {
     pomodoroStatus.hidden = false;
     resetPomodoro();
     if (finishedFocus) pose('jump', {returnTo:'idle'});
+    else if (activeStory?.phase === 'break') pose('idle');
     return;
   }
   renderPomodoro();
+  checkPomodoroStory();
   pomodoroTick = setTimeout(updatePomodoro, pomodoroRemaining % 1000 || 1000);
 }
 
 function leaveFocusPose() {
-  if (current === 'focus') pose('idle');
+  if (current === 'focus' || (activeStory && activeStory.phase !== 'idle')) pose('idle');
   if (returnPose === 'focus') returnPose = 'idle';
 }
 
@@ -546,6 +597,7 @@ pomodoroToggle.addEventListener('click', () => {
   pomodoroStatus.hidden = true;
   if (pomodoroEnd === null) {
     if (pomodoroRemaining === pomodoroSessionDuration) {
+      snackStoryAfter = Math.min(60_000 + Math.random() * 60_000, pomodoroSessionDuration - 7000);
       if (pomodoroMode.value === 'focus') {
         pose('wave', {returnTo:'focus'});
       } else {
