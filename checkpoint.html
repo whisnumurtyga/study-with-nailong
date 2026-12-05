@@ -361,10 +361,10 @@ let newSpriteMirrored = false;
 const idleStories = [
   [
     {pose:'look', line:'Eh, ada suara dari jendela.'},
-    {pose:'review', line:'Oh, cuma angin. Lanjut belajar, yuk.'},
+    {pose:'review', line:'Oh, ternyata cuma angin.'},
   ],
   [
-    {pose:'waiting', line:'Kamu lagi fokus. Aku tunggu di sini.'},
+    {pose:'waiting', line:'Aku tunggu di sini aja, ya.'},
     {pose:'wave', line:'Kalau butuh teman, aku di sini ya.'},
   ],
   [
@@ -377,8 +377,8 @@ const idleStories = [
     {pose:'jump', line:'Aha! Aku ngerti sekarang!'},
   ],
   [
-    {pose:'look', line:'Wah, kita masih belajar bareng.'},
-    {pose:'wave', line:'Semangat! Satu halaman lagi.'},
+    {pose:'look', line:'Wah, kamu masih di sini.'},
+    {pose:'wave', line:'Hai lagi!'},
     {pose:'waiting', line:'Oke, aku ikut tenang dulu.'},
   ],
   [
@@ -389,6 +389,9 @@ const idleStories = [
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
 const contextualStories = {
+ focusStart:[
+  {pose:'wave',duration:1100,line:'Aku siap. Yuk, kita fokus.'},
+ ],
  dust:[
   {pose:'look',duration:1200,line:'Eh, apa tuh lewat?'},
   {pose:'walkLeft',duration:1400,line:''},
@@ -397,7 +400,7 @@ const contextualStories = {
  ],
  focus:[
   {pose:'peek',duration:2000,line:''},
-  {pose:'focus',duration:1600,line:'Bagus, lagi serius nih.'},
+  {pose:'focus',duration:1600,line:'Aku lanjut baca dulu, ya.'},
  ],
  note:[
   {pose:'note',duration:2295,line:'Aku catat bagian ini dulu.'},
@@ -466,10 +469,10 @@ function pose(name, {returnTo, ambient = false, duration} = {}){
    : 0;
  if (name === 'idle') nextIdleGesture = now + idlePause();
  const data=states[name];$('stateName').textContent=data.title;$('stateDescription').textContent=data.subtitle;$('stateIcon').textContent=data.emoji;
- if(!ambient) say(name==='focus' ? 'Aku baca bareng kamu, ya. 📖' : data.bubble);
+ if(!ambient) say(name==='focus' || name==='idle' ? '' : data.bubble);
  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===name)));}
-function startStory(steps, returnTo, phase = 'idle') {
- activeStory = {steps:[...steps],returnTo,phase};
+function startStory(steps, returnTo) {
+ activeStory = {steps:[...steps],returnTo};
  playStoryStep();
 }
 function playStoryStep() {
@@ -480,7 +483,6 @@ function playStoryStep() {
  } else {
   const end = activeStory.returnTo;
   pose(end);
-  if (end === 'focus') say('');
  }
 }
 function frameAt(frames, elapsed) {
@@ -547,7 +549,8 @@ function animate(now){
    if (pomodoroEnd !== null && pomodoroMode === 'focus') pose('focus');
    else pose('review', {returnTo:'idle'});
  }
- if(!activeStory && current==='idle' && pomodoroEnd===null && !document.hidden && !letter.open && !durationDialog.open){
+ if(!activeStory && current==='idle' && pomodoroMode==='focus' && pomodoroEnd===null &&
+    pomodoroRemaining===pomodoroSessionDuration && !document.hidden && !letter.open && !durationDialog.open){
    if (now >= nextDustStory) {
      nextDustStory = Infinity;
      startStory(contextualStories.dust, 'idle');
@@ -742,7 +745,7 @@ function checkPomodoroStory() {
   );
   if (index < 0) return;
   nextSessionStory = index + 1;
-  startStory(schedule[index].steps, restingPose, pomodoroMode);
+  startStory(schedule[index].steps, restingPose);
 }
 
 function updatePomodoro() {
@@ -757,8 +760,11 @@ function updatePomodoro() {
       : '100% — Istirahat selesai. Siap lanjut fokus?';
     pomodoroStatus.hidden = false;
     resetPomodoro();
-    if (finishedFocus) startStory(contextualStories.finished, 'idle', 'finish');
-    else if (activeStory?.phase === 'break') pose('idle');
+    if (finishedFocus) startStory(contextualStories.finished, 'idle');
+    else {
+      pose('idle');
+      say('Aku siap lanjut kalau kamu sudah siap.');
+    }
     return;
   }
   renderPomodoro();
@@ -766,38 +772,35 @@ function updatePomodoro() {
   pomodoroTick = setTimeout(updatePomodoro, pomodoroRemaining % 1000 || 1000);
 }
 
-function leaveFocusPose() {
-  if (current === 'focus' || (activeStory && activeStory.phase !== 'idle')) pose('idle');
-  if (returnPose === 'focus') returnPose = 'idle';
-}
-
 pomodoroToggle.addEventListener('click', () => {
   pomodoroStatus.hidden = true;
   if (pomodoroEnd === null) {
     if (pomodoroRemaining === pomodoroSessionDuration) {
       if (pomodoroMode === 'focus') {
-        pose('wave', {returnTo:'focus'});
+        startStory(contextualStories.focusStart, 'focus');
       } else {
-        startStory(contextualStories.stretch, 'idle', 'break');
+        startStory(contextualStories.stretch, 'idle');
       }
-    } else if (pomodoroMode === 'focus') {
-      pose('focus');
+    } else {
+      pose(pomodoroMode === 'focus' ? 'focus' : 'idle');
     }
     pomodoroEnd = Date.now() + pomodoroRemaining;
     updatePomodoro();
     return;
   }
   updatePomodoro();
+  if (pomodoroEnd === null) return;
   clearTimeout(pomodoroTick);
   pomodoroEnd = null;
-  leaveFocusPose();
+  pose('idle');
+  say('Kita jeda dulu, ya.');
   renderPomodoro();
 });
 
 function restartPomodoro() {
   pomodoroStatus.hidden = true;
-  leaveFocusPose();
   resetPomodoro();
+  pose('idle');
 }
 pomodoroModes.addEventListener('change', event => {
   setPomodoroMode(event.target.value);
