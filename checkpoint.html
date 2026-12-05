@@ -91,9 +91,9 @@
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 200%}
-    .more-poses{margin-top:10px;color:#466650;font-size:12px}
-    .more-poses summary{cursor:pointer;font-weight:750}
-    .more-poses .pose-grid{margin-top:8px}
+    .sprite-lid{display:none;position:absolute;clip-path:inset(0 0 var(--lid-open,100%) 0);background:radial-gradient(ellipse,#ffca25 0 62%,#ffca2500 76%)}
+    .sprite-lid::after{content:"";position:absolute;left:17%;right:17%;top:52%;height:14%;border-bottom:1.5px solid #855320;border-radius:0 0 50% 50%}
+    .new-pet.blink-overlay .sprite-lid{display:block}
     .pose-reset{margin-top:10px}
     .pet-zone{--nailong-size:1}
     #nailongSize{width:100%;margin:6px 0 0;accent-color:#377a54}
@@ -114,7 +114,7 @@
       .timer-face{margin:8px 0;padding:7px 12px;gap:7px}
       .timer-main{font-size:40px}
       .timer-settings{margin-top:8px;padding-top:7px}
-      .pose-grid{gap:6px}
+      .pose-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
       .pose-btn{min-height:46px;flex-direction:row;gap:5px;padding:5px}
       .pose-btn .emoji{font-size:19px}
       .switch-line{margin-top:8px}
@@ -122,7 +122,11 @@
     @media(min-width:1500px){
       .sidebar-card:last-child{flex:1;display:flex;flex-direction:column}
       .pose-grid{flex:1}
-      .pose-btn[data-state="focus"]{grid-column:1 / -1}
+    }
+    @media(max-width:650px){
+      .pose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .pose-btn{min-height:48px;flex-direction:row;gap:6px;padding:6px}
+      .pose-btn .emoji{font-size:18px}
     }
   </style>
 </head>
@@ -141,7 +145,7 @@
           <div class="desk"></div><div class="laptop"></div>
           <div class="plant"><span class="stem"></span><span class="leaf"></span><span class="leaf two"></span><span class="leaf three"></span><span class="pot"></span></div>
           <div class="speech" id="speech">Hai! Yuk belajar bareng ✨</div>
-          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"></div></div></div>
+          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span></div></div></div>
         </div>
         <div class="scene-footer"><div class="stat-line"><span class="round-icon" id="stateIcon">☀️</span><div class="state-text"><b id="stateName">Idle</b><span id="stateDescription">Nailong lagi santai</span></div></div></div>
       </section>
@@ -187,18 +191,13 @@
             <button class="pose-btn" data-state="walkLeft" aria-pressed="false"><span class="emoji">⬅️</span><span class="name">Walk ←</span></button>
             <button class="pose-btn" data-state="look" aria-pressed="false"><span class="emoji">👀</span><span class="name">Look around</span></button>
             <button class="pose-btn" data-state="focus" aria-pressed="false"><span class="emoji" aria-hidden="true">&#x1F4D6;</span><span class="name">Baca buku</span></button>
+            <button class="pose-btn" type="button" data-state="peek" aria-pressed="false"><span class="emoji" aria-hidden="true">👀</span><span class="name">Intip buku</span></button>
+            <button class="pose-btn" type="button" data-state="note" aria-pressed="false"><span class="emoji" aria-hidden="true">✏️</span><span class="name">Mencatat</span></button>
+            <button class="pose-btn" type="button" data-state="sip" aria-pressed="false"><span class="emoji" aria-hidden="true">🥤</span><span class="name">Minum</span></button>
+            <button class="pose-btn" type="button" data-state="stretch" aria-pressed="false"><span class="emoji" aria-hidden="true">☀️</span><span class="name">Selonjoran</span></button>
+            <button class="pose-btn" type="button" data-state="tap" aria-pressed="false"><span class="emoji" aria-hidden="true">🐾</span><span class="name">Ketuk kaca</span></button>
+            <button class="pose-btn" type="button" data-state="closeBook" aria-pressed="false"><span class="emoji" aria-hidden="true">📕</span><span class="name">Tutup buku</span></button>
           </div>
-          <details class="more-poses">
-            <summary>Pose lainnya</summary>
-            <div class="pose-grid">
-              <button class="pose-btn" type="button" data-state="peek" aria-pressed="false">Intip buku</button>
-              <button class="pose-btn" type="button" data-state="note" aria-pressed="false">Mencatat</button>
-              <button class="pose-btn" type="button" data-state="sip" aria-pressed="false">Minum</button>
-              <button class="pose-btn" type="button" data-state="stretch" aria-pressed="false">Selonjoran</button>
-              <button class="pose-btn" type="button" data-state="tap" aria-pressed="false">Ketuk kaca</button>
-              <button class="pose-btn" type="button" data-state="closeBook" aria-pressed="false">Tutup buku</button>
-            </div>
-          </details>
           <div class="switch-line">
             <label for="nailongSize">Ukuran Nailong</label>
             <output id="nailongSizeValue" for="nailongSize">100%</output>
@@ -291,8 +290,45 @@ const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
 );
 const blinkFrames = [[10,55],[1,110],[10,65]];
+const spriteLids = [...newPet.querySelectorAll('.sprite-lid')];
+// Left and right eyelid bounds in the 384 × 496 atlas cells.
+const eyeBounds = [
+ [[129,138,171,181],[211,138,253,181]],
+ null,
+ [[129,138,171,181],[211,138,253,181]],
+ [[113,146,155,187],[191,123,232,162]],
+ [[115,145,153,184],[191,157,232,195]],
+ [[127,152,170,196],[204,152,246,196]],
+ [[164,139,206,182],[238,135,269,175]],
+ [[160,141,193,182],[234,138,265,179]],
+ [[129,138,171,181],[211,138,253,181]],
+ [[131,172,173,214],[208,172,251,214]],
+ null,
+ [[129,138,171,180],[211,138,253,180]],
+ [[129,138,170,180],[211,138,253,180]],
+ [[164,139,206,182],[237,134,269,175]],
+ [[164,138,206,182],[238,134,270,175]],
+ [[129,169,171,211],[211,169,253,211]],
+ [[129,138,171,181],[211,138,253,181]],
+ [[131,174,173,215],[208,174,250,215]],
+ [[137,124,179,167],[216,143,258,186]],
+ [[124,177,161,207],[199,177,238,209]],
+ null,
+ [[150,142,182,183],[222,140,251,181]],
+ [[117,147,150,187],[194,151,230,192]],
+ [[131,173,173,214],[207,173,249,213]],
+ [[111,198,151,229],[190,200,231,233]],
+ [[120,147,161,188],[195,117,236,158]],
+ [[131,175,173,210],[208,175,251,209]],
+ [[131,176,172,214],[208,176,250,213]],
+ [[131,172,173,210],[209,172,251,210]],
+ [[129,185,172,214],[207,178,249,207]],
+ [[129,141,171,183],[211,141,253,183]],
+ [[131,172,173,214],[208,172,250,215]],
+];
 let nextBlinkAt = performance.now() + 2600;
 let blinkStartedAt = -Infinity;
+let lidCell = -1;
 let currentNewCell = -1;
 let newSpriteMirrored = false;
 const idleStories = [
@@ -411,16 +447,32 @@ function newPoseElapsed(age) {
  const elapsed = age * 1000;
  return states[current].once && timeoutAt ? Math.min(elapsed, duration - 1) : elapsed % duration;
 }
+function renderBlinkOverlay(cell, age) {
+ const bounds = eyeBounds[cell];
+ const visible = current !== 'idle' && age < 190 && !!bounds;
+ newPet.classList.toggle('blink-overlay', visible);
+ if (!visible) return;
+ if (cell !== lidCell) {
+  spriteLids.forEach((lid, index) => {
+   const [left, top, right, bottom] = bounds[index];
+   lid.style.left = left / 384 * 100 + '%';
+   lid.style.top = top / 496 * 100 + '%';
+   lid.style.width = (right - left) / 384 * 100 + '%';
+   lid.style.height = (bottom - top) / 496 * 100 + '%';
+  });
+  lidCell = cell;
+ }
+ const opening = Math.max(0, 1 - age / 60, (age - 115) / 75);
+ newPet.style.setProperty('--lid-open', opening * 100 + '%');
+}
 function renderNewPose(now, elapsed) {
  let sprite = frameAt(newPoses[current], elapsed);
- if (current === 'idle') {
-  if (now >= nextBlinkAt && !document.hidden) {
-   blinkStartedAt = now;
-   nextBlinkAt = now + 2400 + Math.random() * 3100;
-  }
-  const blinkAge = now - blinkStartedAt;
-  if (blinkAge < 230) sprite = frameAt(blinkFrames, blinkAge);
+ if (now >= nextBlinkAt && !document.hidden) {
+  blinkStartedAt = now;
+  nextBlinkAt = now + 2400 + Math.random() * 3100;
  }
+ const blinkAge = now - blinkStartedAt;
+ if (current === 'idle' && blinkAge < 230) sprite = frameAt(blinkFrames, blinkAge);
  const [cell, , flip = false] = sprite;
  const mirrored = current === 'walkLeft' || flip;
  if (cell !== currentNewCell) {
@@ -436,6 +488,7 @@ function renderNewPose(now, elapsed) {
   newPet.style.setProperty('--nailong-direction', mirrored ? '-1' : '1');
   newSpriteMirrored = mirrored;
  }
+ renderBlinkOverlay(cell, blinkAge);
 }
 function animate(now){
  if(timeoutAt&&now>=timeoutAt){
@@ -494,7 +547,11 @@ function animate(now){
 function selectPose(name) {
   const focusing = pomodoroEnd !== null && pomodoroMode.value === 'focus';
   pose(name, {returnTo: states[name].once && focusing ? 'focus' : undefined});
-  if (name !== 'idle') manualPoseExpiresAt = performance.now() + manualPoseIdleDelay;
+  if (name !== 'idle') {
+    const now = performance.now();
+    manualPoseExpiresAt = now + manualPoseIdleDelay;
+    if (now - blinkStartedAt > 1600) nextBlinkAt = Math.min(nextBlinkAt, now + 450);
+  }
 }
 function extendSelectedPose() {
   nextDustStory = performance.now() + dustDelay();
