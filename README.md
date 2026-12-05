@@ -1,6 +1,6 @@
 # Study with Nailong
 
-Prototipe teman belajar dengan Pomodoro, sepuluh pose Nailong dengan animasi 2.5D, dan paralaks ruangan yang bisa dimatikan. Streamlit menampilkan antarmuka HTML, sementara JavaScript menjalankan animasi di browser.
+Prototipe teman belajar dengan Pomodoro dan sepuluh pose Nailong beranimasi 2.5D. Streamlit menampilkan antarmuka HTML, sementara JavaScript menjalankan animasi di browser.
 
 ## Jalankan lokal
 
