@@ -12,11 +12,14 @@
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
     .shell{max-width:1820px;margin:auto;padding:14px clamp(24px,3vw,44px) 24px}
     .shell h1{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+  </style>
+  <style id="letterStyles">
     .letter-footer{display:flex;justify-content:center;margin-top:18px}
     .letter-trigger,.letter-close{display:grid;place-items:center;border:1px solid #dfdcd0;background:#fffaf0;color:#536653}
     .letter-trigger{width:42px;height:42px;border-radius:13px}
     .letter-trigger:hover,.letter-close:hover{background:#fff1d4;color:#303e32}
-    .letter-dialog{position:fixed;inset:auto auto auto 50%;margin:0;translate:-50% 0;overflow:visible;width:min(432px,calc(100% - 40px));max-width:none;padding:0;border:0;background:transparent;color:var(--ink)}
+    .letter-dialog{position:fixed;inset:0;margin:auto;height:fit-content;overflow:visible;width:min(432px,calc(100% - 40px));max-width:none;padding:0;border:0;background:transparent;color:#25302a;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .letter-dialog *{box-sizing:border-box}
     .letter-dialog::backdrop{background:rgba(37,48,42,.55)}
     .letter-envelope{position:absolute;top:-21px;left:calc(50% - 53px);width:106px;height:65px;perspective:200px}
     .letter-envelope::before,.letter-envelope::after{content:"";position:absolute;inset:0;border-radius:7px;background:#f0bd68}
@@ -24,7 +27,7 @@
     .letter-paper{position:relative;margin-top:29px;padding:30px 25px 22px;max-height:calc(100dvh - 110px);overflow:auto;border:1px solid #eadac0;border-radius:18px;background:#fffaf0;box-shadow:0 18px 50px #2b302445}
     .letter-dialog[open] .letter-envelope::after{animation:letter-flap 360ms ease-out both}
     .letter-dialog[open] .letter-paper{animation:letter-unfold 440ms 200ms cubic-bezier(.19,.75,.37,1) both}
-    .letter-close{position:absolute;right:12px;top:12px;border-radius:9px;width:30px;height:30px;font-size:19px;line-height:1}
+    .letter-close{position:absolute;right:12px;top:12px;border-radius:9px;width:30px;height:30px;font-size:19px;line-height:1;cursor:pointer}
     .letter-paper h2{margin:0 0 13px;padding-right:20px;font:700 27px Georgia,serif}
     .letter-paper p{font-size:14px;line-height:1.65;margin:0 0 13px}
     .letter-credit{padding-top:13px;margin-bottom:0!important;border-top:1px solid #eadac0;color:#5f6e63;font-size:12px!important}
@@ -32,6 +35,8 @@
     @keyframes letter-flap{from{transform:rotateX(0)}to{transform:rotateX(175deg)}}
     @keyframes letter-unfold{from{opacity:0;transform:translateY(20px) scale(.94);clip-path:inset(0 0 80% 0 round 18px)}to{opacity:1;transform:none;clip-path:inset(0 round 18px)}}
     @media(prefers-reduced-motion:reduce){.letter-dialog[open] .letter-envelope::after,.letter-dialog[open] .letter-paper{animation:none}.letter-envelope::after{transform:rotateX(175deg)}}
+  </style>
+  <style>
     h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 11px;font-weight:850} .subtitle{margin:0 0 25px;color:#798079;font-size:14px;line-height:1.55}
     .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:23px;align-items:start}
     .viewer-card,.sidebar-card{border:1px solid rgba(223,224,212,.96);background:var(--panel);box-shadow:var(--shadow);border-radius:25px;overflow:hidden}
@@ -213,17 +218,35 @@
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), shadow=$('petShadow'), bubble=$('speech');
 const letter = $('dedicationLetter');
 const letterTrigger = $('openLetter');
-function placeLetter() {
-  const anchor = letterTrigger.getBoundingClientRect();
-  letter.style.top = Math.max(24, anchor.top - letter.offsetHeight - 12) + 'px';
-}
+const letterHost = window.frameElement?.ownerDocument ?? document;
+let hostLetterStyles;
 letterTrigger.addEventListener('click', () => {
-  letter.style.top = Math.max(24, letterTrigger.getBoundingClientRect().top - 380) + 'px';
+  // A dialog in the host document dims the Streamlit toolbar as well as the iframe.
+  if (letterHost !== document) {
+    hostLetterStyles = $('letterStyles').cloneNode(true);
+    letterHost.head.append(hostLetterStyles);
+    letterHost.body.append(letter);
+  }
   letter.showModal();
-  placeLetter();
 });
-window.addEventListener('resize', () => { if (letter.open) placeLetter(); });
 letter.addEventListener('click', event => { if (event.target === letter) letter.close(); });
+letter.addEventListener('close', () => {
+  if (hostLetterStyles) {
+    hostLetterStyles.remove();
+    hostLetterStyles = null;
+    document.body.append(letter);
+  }
+  letterHost.defaultView.requestAnimationFrame(() => {
+    window.frameElement?.focus({preventScroll:true});
+    letterTrigger.focus({preventScroll:true});
+  });
+});
+window.addEventListener('pagehide', () => {
+  if (hostLetterStyles) {
+    letter.remove();
+    hostLetterStyles.remove();
+  }
+});
 const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
 let current='idle',stateAt=performance.now(),timeoutAt=0;
 const btns=[...document.querySelectorAll('[data-state]')];
