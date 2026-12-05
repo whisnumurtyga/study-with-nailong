@@ -4,19 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8f5ee" />
-  <title>Nailong Buddy · 2.5D Motion Lab V0.3</title>
+  <title>Study with Nailong</title>
   <style>
     :root { --ink:#25302a; --muted:#788078; --line:#e7e7df; --panel:rgba(255,255,255,.84); --cream:#f7f4e9; --yellow:#ffcd57; --green:#458767; --shadow:0 22px 70px rgba(58,56,37,.08); }
     *{box-sizing:border-box}
     body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 19% -10%, #ffefc9 0,transparent 42%),linear-gradient(145deg,#f8f7f1,#f3f6f0);min-height:100vh}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
     .shell{max-width:1820px;margin:auto;padding:14px clamp(24px,3vw,44px) 24px}
-    .shell .topbar{margin-bottom:14px}
-    .shell h1{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
-    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
-    .brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ffcf5a;color:#685024;font-size:23px;box-shadow:inset 0 -4px #e6b743}
-    .brand strong{display:block;font-weight:850;letter-spacing:-.6px;font-size:19px}.brand small{color:#858a80;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
-    .top-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#777f76}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #dce8dd;background:#f0f9f0;border-radius:99px;color:#458064;font-size:12px;font-weight:750;padding:7px 11px}.pill .dot{width:7px;height:7px;background:#63ac75;border-radius:50%}
+    .shell h1{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+    .dedication{margin:0 0 16px;color:#5f6e63;font-size:12px;line-height:1.5}
+    .dedication a{color:#346349;font-weight:750}
     h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 11px;font-weight:850} .subtitle{margin:0 0 25px;color:#798079;font-size:14px;line-height:1.55}
     .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:23px;align-items:start}
     .viewer-card,.sidebar-card{border:1px solid rgba(223,224,212,.96);background:var(--panel);box-shadow:var(--shadow);border-radius:25px;overflow:hidden}
@@ -62,26 +59,22 @@
     .timer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .timer-fields label{display:grid;gap:4px}.timer-fields input{width:100%}
     .timer-settings button{justify-self:start}
-    .notice{display:flex;gap:9px;align-items:flex-start;border-radius:12px;background:#fff8e9;border:1px solid #f2e7ca;color:#9a7d4c;padding:12px;font-size:11px;line-height:1.5}.notice b{color:#786038}
-    .source-footer{margin-top:24px;text-align:center;color:#a1a39a;font-size:11px}.source-footer a{color:#688872;text-decoration:none}.source-footer a:hover{text-decoration:underline}
     @media(max-width:1020px){.workspace{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar-card:first-child{grid-row:span 2}.scene{height:490px}.shell{padding:20px}}
     @media(max-width:650px){.topbar{align-items:start}.top-right{display:none}.shell{padding:16px}.workspace{gap:14px}.sidebar{display:flex}.scene{height:415px;margin:0 10px}.viewer-header{padding:16px}.scene-footer{padding:14px}.window{transform:scale(.75);transform-origin:top left}.shelf,.book-spines{right:6%}.poster{display:none}.plant{right:0;transform:scale(.75);transform-origin:bottom right}.desk{right:6%;width:146px}.laptop{right:13%}.pet-zone{left:36%;--sprite-w:250px;--sprite-h:271px}.speech{left:57%;top:20%}.viewer-card,.sidebar-card{border-radius:18px}.timer-main{font-size:50px}.pose-grid{grid-template-columns:repeat(3,1fr)}}
 
     /* Character-only 2.5D enhancements; keep the original cozy room and UI */
-    .pet-zone{outline:none;--shadow-scale:1;--shadow-opacity:.75}
+    .pet-zone{outline:none;--shadow-scale:1;--shadow-opacity:.75;left:clamp(var(--nailong-clearance,0px),var(--pet-left,29%),calc(100% - var(--nailong-clearance,0px)))}
     .pet-rig{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;z-index:2}
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
-    .new-pet.idle-frame{background-image:url("other-assets/nailong-idle.webp");background-size:100% 100%}
     .pose-reset{margin-top:10px}
-    .scene{--nailong-size:1;--character-room-min:calc(415px + max(0px,(var(--nailong-size) - 1) * 300px));min-height:var(--character-room-min)}
+    .scene{--nailong-size:1;--character-room-min:calc(415px + max(0px,(var(--nailong-size) - 1) * 360px));min-height:var(--character-room-min)}
     #nailongSize{width:100%;margin:6px 0 0;accent-color:#377a54}
     #nailongSizeValue{font-variant-numeric:tabular-nums;color:#365540;font-weight:750}
     .speech.bubble-pop{animation:bubble-pop .33s cubic-bezier(.18,.8,.22,1.17)}
     @keyframes bubble-pop{0%{transform:translateY(8px) scale(.96);opacity:.5}100%{transform:none;opacity:1}}
     @media(max-width:1020px){.sidebar{display:flex;flex-direction:column}}
-    @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px}.scene{height:430px}}
-    .workspace-notes{display:grid;gap:4px;margin-top:14px}
+    @media(max-width:650px){.pet-zone{--sprite-w:250px;--sprite-h:271px;--pet-left:36%}.scene{height:430px}}
     @media(min-width:1021px){
       .workspace{align-items:stretch}
       .viewer-card{display:flex;flex-direction:column}
@@ -109,10 +102,8 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topbar">
-      <div class="brand"><span class="brand-mark">✿</span><span><strong>Nailong Buddy</strong><small>Character Lab / V0.3 · 2.5D</small></span></div>
-    </div>
     <h1>Study with Nailong</h1>
+    <p class="dedication">Created by <a href="https://github.com/whisnumurtyga">@whisnumurtyga</a> · For someone special who loves Nailong.</p>
     <div class="workspace">
       <section class="viewer-card">
         <div class="viewer-header">
@@ -176,18 +167,14 @@
             <label for="nailongSize">Ukuran Nailong</label>
             <output id="nailongSizeValue" for="nailongSize">100%</output>
           </div>
-          <input type="range" id="nailongSize" min="70" max="150" step="5" value="100" aria-valuetext="100%" />
+          <input type="range" id="nailongSize" min="70" max="300" step="5" value="100" aria-valuetext="100%" />
           <button id="resetPose" class="link-btn pose-reset" type="button">Reset pose</button>
         </section>
       </aside>
     </div>
-    <div class="workspace-notes">
-      <div class="notice"><span>🧪</span><span><b>Prototype, belum final.</b> Aset ini untuk evaluasi visual, bukan bukti kepemilikan hak IP Nailong.</span></div>
-    </div>
-    <footer class="source-footer">Aset referensi: <a href="https://github.com/erich207/nailong-codex-pet" target="_blank" rel="noopener noreferrer">erich207/nailong-codex-pet ↗</a> · Unofficial fan-made artwork · Nailong Buddy V0.3 2.5D</footer>
   </main>
   <script>
-/* Nailong Buddy V0.3 — timing and motion for the local atlas. */
+/* Study with Nailong — timing and motion for the local atlas. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), shadow=$('petShadow'), bubble=$('speech');
 const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
@@ -298,7 +285,6 @@ function renderNewPose(now, elapsed) {
  const [cell, , flip = false] = sprite;
  const mirrored = current === 'walkLeft' || flip;
  if (cell !== currentNewCell) {
-  newPet.classList.toggle('idle-frame', cell === 0);
   newPet.style.backgroundPosition = `${cell % 6 * 20}% ${Math.floor(cell / 6) * 25}%`;
   currentNewCell = cell;
  }
@@ -329,7 +315,7 @@ function animate(now){
   if(current==='review'||current==='waiting'){rotation=1.45*Math.sin(t*1.0);y=-1.7*Math.sin(t*1.5);}
   if(current==='tired'){y=4+1.5*Math.sin(t*1.25);rotation=1.2*Math.sin(t*.78);sy=.966+.009*Math.sin(t*1.3);}
   if(current==='wave'){rotation+=2.7*Math.sin(age*11);y-=2.4*Math.sin(age*8);}
-  if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;x=dir*Math.min(age/1.6,1)*50;y=-3*Math.abs(Math.sin(age*10));rotation=2*Math.sin(age*10);}
+  if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;const limit=dir===1?walkRightLimit:walkLeftLimit;x=dir*Math.min(age/1.6,1)*limit;rotation=2*Math.sin(age*10);}
   if(current==='jump'){
    const flight = Math.min(1, Math.max(0, (elapsed - 135) / 545));
    const hop = 4 * flight * (1 - flight);
@@ -361,6 +347,8 @@ btns.forEach(b=>b.addEventListener('click',()=>selectPose(b.dataset.state)));
 $('resetPose').addEventListener('click',()=>pose('idle'));
 const greet=()=>selectPose('wave');zone.addEventListener('click',greet);zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();greet();}});
 const nailongSize = $('nailongSize');
+let walkLeftLimit = 50;
+let walkRightLimit = 50;
 const previousNailongSizes = {small:90, normal:100, large:115};
 const nailongSizeStorageKey = 'nailong-character-size';
 try {
@@ -376,7 +364,18 @@ try {
 }
 function applyNailongSize() {
   const percent = nailongSize.valueAsNumber;
-  scene.style.setProperty('--nailong-size', percent / 100);
+  const roomWidth = scene.clientWidth;
+  // The widest visible frame reaches about 40% of the cell width from center.
+  const halfSpriteWidth = newPet.offsetWidth * .40;
+  if (roomWidth && halfSpriteWidth) {
+    const scale = Math.min(percent / 100, (roomWidth - 16) / (2 * halfSpriteWidth));
+    const clearance = halfSpriteWidth * scale + 8;
+    scene.style.setProperty('--nailong-size', scale);
+    scene.style.setProperty('--nailong-clearance', clearance + 'px');
+    const center = zone.offsetLeft;
+    walkLeftLimit = Math.min(50, Math.max(0, center - clearance));
+    walkRightLimit = Math.min(50, Math.max(0, roomWidth - center - clearance));
+  }
   const label = percent + '%';
   $('nailongSizeValue').value = label;
   nailongSize.setAttribute('aria-valuetext', label);
@@ -391,6 +390,7 @@ nailongSize.addEventListener('change', () => {
   }
 });
 applyNailongSize();
+new ResizeObserver(applyNailongSize).observe(scene);
 
 const pomodoroMode = $('pomodoroMode');
 const pomodoroTime = $('pomodoroTime');
