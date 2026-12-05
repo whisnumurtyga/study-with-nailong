@@ -22,7 +22,8 @@ st.html("""
     </style>
 """)
 checkpoint = CHECKPOINT_PATH.read_text(encoding="utf-8")
-atlas_path = "other-assets/nailong-new-atlas.webp"
-atlas = b64encode((CHECKPOINT_PATH.parent / atlas_path).read_bytes()).decode("ascii")
-checkpoint = checkpoint.replace(atlas_path, f"data:image/webp;base64,{atlas}")
+for filename in ("nailong-new-atlas.webp", "nailong-extra-atlas.webp"):
+    atlas_path = f"other-assets/{filename}"
+    atlas = b64encode((CHECKPOINT_PATH.parent / atlas_path).read_bytes()).decode("ascii")
+    checkpoint = checkpoint.replace(atlas_path, f"data:image/webp;base64,{atlas}")
 st.iframe(checkpoint, alt="Study with Nailong — Character Lab")

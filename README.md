@@ -1,6 +1,6 @@
 # Study with Nailong
 
-Prototipe teman belajar dengan Pomodoro dan sepuluh pose Nailong beranimasi 2.5D. Streamlit menampilkan antarmuka HTML, sementara JavaScript menjalankan animasi di browser.
+Prototipe teman belajar dengan Pomodoro dan enam belas pose Nailong beranimasi 2.5D. Streamlit menampilkan antarmuka HTML, sementara JavaScript menjalankan animasi di browser.
 
 ## Jalankan lokal
 
@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-`checkpoint.html` juga bisa dibuka langsung di browser. Animasi memakai atlas lokal `other-assets/nailong-new-atlas.webp`.
+`checkpoint.html` juga bisa dibuka langsung di browser. Animasi memakai atlas lokal `other-assets/nailong-new-atlas.webp` dan `other-assets/nailong-extra-atlas.webp`.
 
 ## Publikasikan di Streamlit Community Cloud
 

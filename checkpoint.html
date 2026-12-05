@@ -90,6 +90,10 @@
     .pet-rig{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;z-index:2}
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
+    .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 200%}
+    .more-poses{margin-top:10px;color:#466650;font-size:12px}
+    .more-poses summary{cursor:pointer;font-weight:750}
+    .more-poses .pose-grid{margin-top:8px}
     .pose-reset{margin-top:10px}
     .pet-zone{--nailong-size:1}
     #nailongSize{width:100%;margin:6px 0 0;accent-color:#377a54}
@@ -184,6 +188,17 @@
             <button class="pose-btn" data-state="look" aria-pressed="false"><span class="emoji">👀</span><span class="name">Look around</span></button>
             <button class="pose-btn" data-state="focus" aria-pressed="false"><span class="emoji" aria-hidden="true">&#x1F4D6;</span><span class="name">Baca buku</span></button>
           </div>
+          <details class="more-poses">
+            <summary>Pose lainnya</summary>
+            <div class="pose-grid">
+              <button class="pose-btn" type="button" data-state="peek" aria-pressed="false">Intip buku</button>
+              <button class="pose-btn" type="button" data-state="note" aria-pressed="false">Mencatat</button>
+              <button class="pose-btn" type="button" data-state="sip" aria-pressed="false">Minum</button>
+              <button class="pose-btn" type="button" data-state="stretch" aria-pressed="false">Selonjoran</button>
+              <button class="pose-btn" type="button" data-state="tap" aria-pressed="false">Ketuk kaca</button>
+              <button class="pose-btn" type="button" data-state="closeBook" aria-pressed="false">Tutup buku</button>
+            </div>
+          </details>
           <div class="switch-line">
             <label for="nailongSize">Ukuran Nailong</label>
             <output id="nailongSizeValue" for="nailongSize">100%</output>
@@ -265,6 +280,12 @@ const newPoses = {
  look:[[0,360],[21,145],[7,430],[21,145],[0,320],[21,145,true],[7,430,true],[21,145,true]],
  jump:[[15,135],[16,120],[8,305],[16,120],[15,115],[0,85]],
  focus:[[9,1150],[17,145],[23,290],[17,110],[9,3300]],
+ peek:[[9,230],[26,1510],[9,260]],
+ note:[[9,210],[27,1850],[9,235]],
+ sip:[[28,1800],[0,250]],
+ stretch:[[29,2100],[0,250]],
+ tap:[[0,150],[30,190],[0,190],[30,240],[0,230]],
+ closeBook:[[9,220],[31,1680]],
 };
 const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
@@ -297,6 +318,10 @@ const idleStories = [
     {pose:'wave', line:'Semangat! Satu halaman lagi.'},
     {pose:'waiting', line:'Oke, aku ikut tenang dulu.'},
   ],
+  [
+    {pose:'tap',duration:1000,line:'Tok, tok…'},
+    {pose:'waiting',duration:1800,line:'Aku masih di sini, kok.'},
+  ],
 ];
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
@@ -308,14 +333,24 @@ const contextualStories = {
   {pose:'review',duration:2100,line:'Oh... cuma debu layar.'},
  ],
  focus:[
-  {pose:'look',duration:1900,line:''},
-  {pose:'waiting',duration:1600,line:'Bagus, lagi serius nih.'},
+  {pose:'peek',duration:2000,line:''},
+  {pose:'focus',duration:1600,line:'Bagus, lagi serius nih.'},
+ ],
+ note:[
+  {pose:'note',duration:2295,line:'Aku catat bagian ini dulu.'},
+ ],
+ stretch:[
+  {pose:'stretch',duration:2350,line:'Akhirnya kaki bisa istirahat.'},
+ ],
+ finished:[
+  {pose:'closeBook',duration:1900,line:'Bukunya tutup dulu. Kita selesai!'},
+  {pose:'wave',duration:1100,line:'Kerja bagus hari ini.'},
  ],
  snack:[
   {pose:'walkLeft',duration:1300,line:'Hmm, ada cemilan nggak ya?'},
   {pose:'look',duration:1500,line:''},
   {pose:'walkRight',duration:1300,line:'Nggak ada... minum air aja deh.'},
-  {pose:'waiting',duration:1800,line:'Kamu udah minum belum?'},
+  {pose:'sip',duration:2050,line:'Kamu udah minum belum?'},
  ],
 };
 const dustDelay = () => 360_000 + Math.random() * 30_000;
@@ -325,6 +360,14 @@ let returnPose = 'idle';
 const manualPoseIdleDelay = 30_000;
 let manualPoseExpiresAt = 0;
 states.focus = {...states.review, title:'Fokus', subtitle:'Nailong ikut fokus', bubble:'Aku temenin kamu fokus, ya. 📚'};
+Object.assign(states, {
+ peek:{title:'Intip buku',subtitle:'Melirik dari balik halaman',emoji:'👀',bubble:'Masih fokus? Aku juga.',once:true},
+ note:{title:'Mencatat',subtitle:'Menulis catatan kecil',emoji:'✏️',bubble:'Aku catat bagian ini dulu.',once:true},
+ sip:{title:'Minum',subtitle:'Menyeruput minuman',emoji:'🥤',bubble:'Minum dulu, yuk.',once:true},
+ stretch:{title:'Selonjoran',subtitle:'Meluruskan kaki sebentar',emoji:'☀️',bubble:'Akhirnya kaki bisa istirahat.',once:true},
+ tap:{title:'Ketuk kaca',subtitle:'Mengetuk layar pelan',emoji:'🐾',bubble:'Tok, tok…',once:true},
+ closeBook:{title:'Tutup buku',subtitle:'Memeluk buku setelah belajar',emoji:'📕',bubble:'Sampai halaman berikutnya.',once:true},
+});
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
 function pose(name, {returnTo, ambient = false, duration} = {}){
  if (!ambient) activeStory = null;
@@ -381,7 +424,12 @@ function renderNewPose(now, elapsed) {
  const [cell, , flip = false] = sprite;
  const mirrored = current === 'walkLeft' || flip;
  if (cell !== currentNewCell) {
-  newPet.style.backgroundPosition = `${cell % 6 * 20}% ${Math.floor(cell / 6) * 25}%`;
+  const extra = cell >= 26;
+  const index = extra ? cell - 26 : cell;
+  const columns = extra ? 3 : 6;
+  const rows = extra ? 2 : 5;
+  newPet.classList.toggle('extra-poses', extra);
+  newPet.style.backgroundPosition = `${index % columns * 100 / (columns - 1)}% ${Math.floor(index / columns) * 100 / (rows - 1)}%`;
   currentNewCell = cell;
  }
  if (mirrored !== newSpriteMirrored) {
@@ -429,13 +477,23 @@ function animate(now){
   if (current === 'walkLeft' || current === 'walkRight') {
    y = -4 * Math.abs(Math.sin(elapsed / newPoseDurations[current] * Math.PI * 2));
   }
+  if (current === 'note') rotation += .65 * Math.sin(age * 9);
+  if (current === 'sip') rotation += 1.7 * Math.sin(Math.PI * elapsed / newPoseDurations.sip);
+  if (current === 'stretch') sy += .04 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
+  if (current === 'tap') {
+   const knock = Math.max(0, 1 - Math.abs(elapsed - 225) / 75)
+     + Math.max(0, 1 - Math.abs(elapsed - 630) / 95);
+   sx += .035 * knock;
+   sy += .035 * knock;
+  }
   renderNewPose(now, elapsed);
  rig.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rotation.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
  zone.style.setProperty('--shadow-scale',String(Math.max(.77,1+y/130)));zone.style.setProperty('--shadow-opacity',String(Math.max(.32,Math.min(.9,.75+y/112))));
  requestAnimationFrame(animate);
 }
 function selectPose(name) {
-  pose(name);
+  const focusing = pomodoroEnd !== null && pomodoroMode.value === 'focus';
+  pose(name, {returnTo: states[name].once && focusing ? 'focus' : undefined});
   if (name !== 'idle') manualPoseExpiresAt = performance.now() + manualPoseIdleDelay;
 }
 function extendSelectedPose() {
@@ -526,6 +584,7 @@ let pomodoroRemaining = pomodoroSessionDuration;
 let pomodoroEnd = null;
 let pomodoroTick = null;
 let pomodoroStoryPlayed = false;
+let focusNotePlayed = false;
 let snackStoryAfter = 60_000;
 
 function renderPomodoro() {
@@ -549,18 +608,24 @@ function resetPomodoro() {
   pomodoroSessionDuration = pomodoroDurations[pomodoroMode.value];
   pomodoroRemaining = pomodoroSessionDuration;
   pomodoroStoryPlayed = false;
+  focusNotePlayed = false;
   snackStoryAfter = Math.min(60_000 + Math.random() * 60_000, pomodoroSessionDuration - 7000);
   renderPomodoro();
 }
 
 function checkPomodoroStory() {
-  if (pomodoroStoryPlayed || activeStory || manualPoseExpiresAt || document.hidden || letter.open) return;
+  if (activeStory || manualPoseExpiresAt || document.hidden || letter.open) return;
   const elapsed = pomodoroSessionDuration - pomodoroRemaining;
-  if (pomodoroMode.value === 'focus' && current === 'focus' &&
+  if (!pomodoroStoryPlayed && pomodoroMode.value === 'focus' && current === 'focus' &&
       elapsed >= pomodoroSessionDuration / 2 && pomodoroRemaining >= 4000) {
     pomodoroStoryPlayed = true;
     startStory(contextualStories.focus, 'focus', 'focus');
-  } else if (pomodoroMode.value === 'break' && current === 'idle' &&
+  } else if (!focusNotePlayed && pomodoroMode.value === 'focus' && current === 'focus' &&
+      pomodoroSessionDuration >= 480_000 && elapsed >= pomodoroSessionDuration / 3 &&
+      elapsed < pomodoroSessionDuration / 2 - 10_000) {
+    focusNotePlayed = true;
+    startStory(contextualStories.note, 'focus', 'focus');
+  } else if (!pomodoroStoryPlayed && pomodoroMode.value === 'break' && current === 'idle' &&
       elapsed >= Math.max(60_000, snackStoryAfter) && pomodoroRemaining >= 6500) {
     pomodoroStoryPlayed = true;
     startStory(contextualStories.snack, 'idle', 'break');
@@ -579,7 +644,7 @@ function updatePomodoro() {
       : 'Istirahat selesai. Siap lanjut fokus?';
     pomodoroStatus.hidden = false;
     resetPomodoro();
-    if (finishedFocus) pose('jump', {returnTo:'idle'});
+    if (finishedFocus) startStory(contextualStories.finished, 'idle', 'finish');
     else if (activeStory?.phase === 'break') pose('idle');
     return;
   }
@@ -601,7 +666,7 @@ pomodoroToggle.addEventListener('click', () => {
       if (pomodoroMode.value === 'focus') {
         pose('wave', {returnTo:'focus'});
       } else {
-        pose('tired', {returnTo:'idle'});
+        startStory(contextualStories.stretch, 'idle', 'break');
       }
     } else if (pomodoroMode.value === 'focus') {
       pose('focus');
