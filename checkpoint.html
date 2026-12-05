@@ -69,6 +69,8 @@
     .timer-duration,.timer-settings input{border:1px solid #dce7d9;background:#fff;border-radius:9px;color:#365540;padding:8px;font:inherit;font-size:12px}
     .timer-face{display:grid;gap:12px;margin:15px 0;padding:13px 16px 14px;border:1px solid #e2eddd;border-radius:16px;background:#f8fbf5}
     .timer-main{text-align:center;font-size:clamp(38px,4vw,54px);line-height:1;font-weight:780;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#304b3b}
+    .timer-progress-row{display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center;gap:8px}
+    .timer-progress-percent{text-align:right;color:#466650;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
     .timer-progress{width:100%;height:6px;appearance:none;border:0;border-radius:99px;background:#e2ecdf;overflow:hidden}
     .timer-progress::-webkit-progress-bar{background:#e2ecdf}
     .timer-progress::-webkit-progress-value{background:#639676;border-radius:99px}
@@ -160,7 +162,10 @@
           </div>
           <div class="timer-face">
             <span class="timer-main" id="pomodoroTime" role="timer" aria-label="Waktu tersisa">25:00</span>
-            <progress class="timer-progress" id="pomodoroProgress" value="0" max="1" aria-label="Progres sesi"></progress>
+            <div class="timer-progress-row">
+              <progress class="timer-progress" id="pomodoroProgress" value="0" max="1" aria-label="Progres sesi"></progress>
+              <span class="timer-progress-percent" id="pomodoroPercent" aria-hidden="true">0%</span>
+            </div>
           </div>
           <div class="timer-actions">
             <button class="primary" id="pomodoroToggle" type="button">Mulai</button>
@@ -619,6 +624,7 @@ const pomodoroTime = $('pomodoroTime');
 const pomodoroToggle = $('pomodoroToggle');
 const pomodoroStatus = $('pomodoroStatus');
 const pomodoroProgress = $('pomodoroProgress');
+const pomodoroPercent = $('pomodoroPercent');
 const pomodoroStorageKey = 'nailong-pomodoro-minutes';
 const pomodoroInputs = {focus: $('focusMinutes'), break: $('breakMinutes')};
 try {
@@ -649,7 +655,9 @@ function renderPomodoro() {
   const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
   const secondsText = String(seconds % 60).padStart(2, '0');
   pomodoroTime.textContent = `${minutesText}:${secondsText}`;
-  pomodoroProgress.value = 1 - pomodoroRemaining / pomodoroSessionDuration;
+  const progress = (pomodoroSessionDuration - pomodoroRemaining) / pomodoroSessionDuration;
+  pomodoroProgress.value = progress;
+  pomodoroPercent.textContent = Math.floor(progress * 100) + '%';
   if (pomodoroEnd !== null) {
     pomodoroToggle.textContent = 'Jeda';
   } else {
@@ -697,8 +705,8 @@ function updatePomodoro() {
     const finishedFocus = pomodoroMode.value === 'focus';
     pomodoroMode.value = finishedFocus ? 'break' : 'focus';
     pomodoroStatus.textContent = finishedFocus
-      ? 'Sesi fokus selesai. Waktunya istirahat.'
-      : 'Istirahat selesai. Siap lanjut fokus?';
+      ? '100% — Sesi fokus selesai. Waktunya istirahat.'
+      : '100% — Istirahat selesai. Siap lanjut fokus?';
     pomodoroStatus.hidden = false;
     resetPomodoro();
     if (finishedFocus) startStory(contextualStories.finished, 'idle', 'finish');
