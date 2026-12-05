@@ -73,7 +73,9 @@
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% 0;scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .pose-reset{margin-top:10px}
-    .scene{--nailong-size:1}
+    .scene{--nailong-size:1;min-height:calc(415px + max(0px,(var(--nailong-size) - 1) * 300px))}
+    #nailongSize{width:100%;margin:6px 0 0;accent-color:#377a54}
+    #nailongSizeValue{font-variant-numeric:tabular-nums;color:#365540;font-weight:750}
     .speech.bubble-pop{animation:bubble-pop .33s cubic-bezier(.18,.8,.22,1.17)}
     @keyframes bubble-pop{0%{transform:translateY(8px) scale(.96);opacity:.5}100%{transform:none;opacity:1}}
     @media(max-width:1020px){.sidebar{display:flex;flex-direction:column}}
@@ -82,7 +84,7 @@
     @media(min-width:1021px){
       .workspace{align-items:stretch}
       .viewer-card{display:flex;flex-direction:column}
-      .viewer-card .scene{flex:1;min-height:415px}
+      .viewer-card .scene{flex:1}
       .viewer-header{padding-block:12px}
       .scene-footer{padding-block:10px}
       .sidebar{gap:12px}
@@ -97,7 +99,7 @@
       .switch-line{margin-top:8px}
     }
     @media(min-width:1500px){
-      .viewer-card .scene{min-height:clamp(415px,calc(100vh - 360px),690px)}
+      .viewer-card .scene{min-height:max(clamp(415px,calc(100vh - 360px),690px),calc(415px + max(0px,(var(--nailong-size) - 1) * 300px)))}
       .sidebar-card:last-child{flex:1;display:flex;flex-direction:column}
       .pose-grid{flex:1}
       .pose-btn[data-state="focus"]{grid-column:1 / -1}
@@ -169,13 +171,11 @@
             <button class="pose-btn" data-state="look" aria-pressed="false"><span class="emoji">👀</span><span class="name">Look around</span></button>
             <button class="pose-btn" data-state="focus" aria-pressed="false"><span class="emoji" aria-hidden="true">&#x1F4D6;</span><span class="name">Baca buku</span></button>
           </div>
-          <label class="switch-line">Ukuran Nailong
-            <select class="timer-duration" id="nailongSize">
-              <option value="small">Kecil</option>
-              <option value="normal" selected>Normal</option>
-              <option value="large">Besar</option>
-            </select>
-          </label>
+          <div class="switch-line">
+            <label for="nailongSize">Ukuran Nailong</label>
+            <output id="nailongSizeValue" for="nailongSize">100%</output>
+          </div>
+          <input type="range" id="nailongSize" min="70" max="150" step="5" value="100" aria-valuetext="100%" />
           <button id="resetPose" class="link-btn pose-reset" type="button">Reset pose</button>
         </section>
       </aside>
@@ -359,17 +359,27 @@ btns.forEach(b=>b.addEventListener('click',()=>selectPose(b.dataset.state)));
 $('resetPose').addEventListener('click',()=>pose('idle'));
 const greet=()=>selectPose('wave');zone.addEventListener('click',greet);zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();greet();}});
 const nailongSize = $('nailongSize');
-const nailongSizes = {small:.9, normal:1, large:1.15};
+const previousNailongSizes = {small:90, normal:100, large:115};
 const nailongSizeStorageKey = 'nailong-character-size';
 try {
   const savedSize = localStorage.getItem(nailongSizeStorageKey);
-  if (Object.hasOwn(nailongSizes, savedSize)) nailongSize.value = savedSize;
+  const percent = Object.hasOwn(previousNailongSizes, savedSize)
+    ? previousNailongSizes[savedSize]
+    : Number(savedSize);
+  if (percent >= Number(nailongSize.min) && percent <= Number(nailongSize.max)) {
+    nailongSize.value = percent;
+  }
 } catch {
   // The size control stays usable without browser storage.
 }
 function applyNailongSize() {
-  scene.style.setProperty('--nailong-size', nailongSizes[nailongSize.value]);
+  const percent = nailongSize.valueAsNumber;
+  scene.style.setProperty('--nailong-size', percent / 100);
+  const label = percent + '%';
+  $('nailongSizeValue').value = label;
+  nailongSize.setAttribute('aria-valuetext', label);
 }
+nailongSize.addEventListener('input', applyNailongSize);
 nailongSize.addEventListener('change', () => {
   applyNailongSize();
   try {
