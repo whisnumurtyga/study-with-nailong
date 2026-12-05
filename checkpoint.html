@@ -322,7 +322,7 @@ const eyeBounds = [
  [[131,175,173,210],[208,175,251,209]],
  [[131,176,172,214],[208,176,250,213]],
  [[131,172,173,210],[209,172,251,210]],
- [[129,185,172,214],[207,178,249,207]],
+ [[116,159,160,203],[193,168,239,213]],
  [[129,141,171,183],[211,141,253,183]],
  [[131,172,173,214],[208,172,250,215]],
 ];
@@ -532,7 +532,7 @@ function animate(now){
   }
   if (current === 'note') rotation += .65 * Math.sin(age * 9);
   if (current === 'sip') rotation += 1.7 * Math.sin(Math.PI * elapsed / newPoseDurations.sip);
-  if (current === 'stretch') sy += .04 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
+  if (current === 'stretch') sy += .012 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
   if (current === 'tap') {
    const knock = Math.max(0, 1 - Math.abs(elapsed - 225) / 75)
      + Math.max(0, 1 - Math.abs(elapsed - 630) / 95);
