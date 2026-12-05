@@ -32,6 +32,14 @@
     .letter-paper p{font-size:14px;line-height:1.65;margin:0 0 13px}
     .letter-credit{padding-top:13px;margin-bottom:0!important;border-top:1px solid #eadac0;color:#5f6e63;font-size:12px!important}
     .letter-credit a{color:#346349;font-weight:750}
+    .duration-sheet{position:relative;padding:24px;border:1px solid #dce7d9;border-radius:18px;background:#fbfdf8;box-shadow:0 18px 50px #2b302445;max-height:calc(100dvh - 40px);overflow:auto}
+    .duration-sheet h2{margin:0 32px 16px 0;font-size:20px}
+    .duration-sheet form{display:grid;gap:16px}
+    .timer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .timer-fields label{display:grid;gap:6px;font-size:13px}
+    .timer-fields input{width:100%;border:1px solid #dce7d9;background:#fff;border-radius:9px;color:#365540;padding:10px;font:inherit}
+    .save-duration{border:0;border-radius:12px;background:#377a54;color:white;font-size:13px;font-weight:750;min-height:40px;cursor:pointer}
+    .duration-sheet :focus-visible{outline:3px solid #99b8a9;outline-offset:2px}
     @keyframes letter-flap{from{transform:rotateX(0)}to{transform:rotateX(175deg)}}
     @keyframes letter-unfold{from{opacity:0;transform:translateY(20px) scale(.94);clip-path:inset(0 0 80% 0 round 18px)}to{opacity:1;transform:none;clip-path:inset(0 round 18px)}}
     @media(prefers-reduced-motion:reduce){.letter-dialog[open] .letter-envelope::after,.letter-dialog[open] .letter-paper{animation:none}.letter-envelope::after{transform:rotateX(175deg)}}
@@ -66,7 +74,14 @@
     .pomodoro{background:linear-gradient(155deg,#f1f8eb,#fff 78%)}
     .pomodoro-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
     .pomodoro h3{margin:0;font-size:16px;letter-spacing:-.4px}
-    .timer-duration,.timer-settings input{border:1px solid #dce7d9;background:#fff;border-radius:9px;color:#365540;padding:8px;font:inherit;font-size:12px}
+    .pomodoro-mode{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:3px;border:1px solid #dce7d9;border-radius:999px;background:#eaf2e7;min-width:0}
+    .pomodoro-mode::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:999px;background:#377a54;transition:translate .2s ease}
+    .pomodoro-mode[data-mode="break"]::before{translate:100% 0}
+    .pomodoro-mode input{position:absolute;opacity:0;width:1px;height:1px}
+    .pomodoro-mode label{position:relative;z-index:1;min-width:0;padding:7px 9px;color:#365540;font-size:11px;font-weight:800;white-space:nowrap;text-align:center;cursor:pointer;border-radius:999px}
+    .pomodoro-mode input:checked + label{color:white}
+    .pomodoro-mode input:focus-visible + label{outline:2px solid #99b8a9;outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){.pomodoro-mode::before{transition:none}}
     .timer-face{display:grid;gap:12px;margin:15px 0;padding:13px 16px 14px;border:1px solid #e2eddd;border-radius:16px;background:#f8fbf5}
     .timer-main{text-align:center;font-size:clamp(38px,4vw,54px);line-height:1;font-weight:780;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#304b3b}
     .timer-progress-row{display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center;gap:8px}
@@ -78,12 +93,7 @@
     .timer-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.timer-actions button{min-height:40px;padding:8px 14px}
     .primary{border:0;border-radius:12px;background:#377a54;color:white;font-weight:800;font-size:12px;padding:14px}.primary:hover{background:#286747}
     .timer-status{margin:10px 0 0;font-size:12px;color:#466650}
-    .timer-settings{margin-top:14px;padding-top:12px;border-top:1px solid #e4ebe0;color:#466650;font-size:12px}
-    .timer-settings summary{cursor:pointer;font-weight:750}
-    .timer-settings form{display:grid;gap:9px;margin-top:10px}
-    .timer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .timer-fields label{display:grid;gap:4px}.timer-fields input{width:100%}
-    .timer-settings button{justify-self:start}
+    .timer-settings{margin-top:10px}
     @media(max-width:1020px){.workspace{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar-card:first-child{grid-row:span 2}.scene{height:490px}.shell{padding:20px}}
     @media(max-width:650px){.topbar{align-items:start}.top-right{display:none}.shell{padding:16px}.workspace{gap:14px}.sidebar{display:flex}.scene{height:415px;margin:0 10px}.viewer-header{padding:16px}.scene-footer{padding:14px}.window{transform:scale(.75);transform-origin:top left}.shelf,.book-spines{right:6%}.poster{display:none}.plant{right:0;transform:scale(.75);transform-origin:bottom right}.desk{right:6%;width:146px}.laptop{right:13%}.pet-zone{left:36%;--sprite-w:250px;--sprite-h:271px}.speech{left:57%;top:20%}.viewer-card,.sidebar-card{border-radius:18px}.timer-main{font-size:50px}.pose-grid{grid-template-columns:repeat(3,1fr)}}
 
@@ -92,7 +102,7 @@
     .pet-rig{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;z-index:2}
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
-    .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 200%}
+    .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 300%}
     .sprite-lid{display:none;position:absolute;clip-path:inset(0 0 var(--lid-open,100%) 0);background:radial-gradient(ellipse,#ffca25 0 62%,#ffca2500 76%)}
     .sprite-lid::after{content:"";position:absolute;left:17%;right:17%;top:52%;height:14%;border-bottom:1.5px solid #855320;border-radius:0 0 50% 50%}
     .new-pet.blink-overlay .sprite-lid{display:block}
@@ -115,7 +125,6 @@
       .section-header{margin-bottom:9px}
       .timer-face{margin:8px 0;padding:7px 12px;gap:7px}
       .timer-main{font-size:40px}
-      .timer-settings{margin-top:8px;padding-top:7px}
       .pose-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
       .pose-btn{min-height:46px;flex-direction:row;gap:5px;padding:5px}
       .pose-btn .emoji{font-size:19px}
@@ -155,10 +164,12 @@
         <section class="sidebar-card pomodoro" aria-labelledby="pomodoroTitle">
           <div class="pomodoro-header">
             <h3 id="pomodoroTitle">Pomodoro</h3>
-            <select class="timer-duration" id="pomodoroMode" aria-label="Jenis sesi Pomodoro">
-              <option value="focus">Fokus</option>
-              <option value="break">Istirahat</option>
-            </select>
+            <fieldset class="pomodoro-mode" id="pomodoroModes" data-mode="focus" aria-label="Jenis sesi Pomodoro">
+              <input id="modeFocus" name="pomodoroMode" type="radio" value="focus" checked />
+              <label for="modeFocus"><span aria-hidden="true">📚</span> Fokus</label>
+              <input id="modeBreak" name="pomodoroMode" type="radio" value="break" />
+              <label for="modeBreak"><span aria-hidden="true">☕</span> Istirahat</label>
+            </fieldset>
           </div>
           <div class="timer-face">
             <span class="timer-main" id="pomodoroTime" role="timer" aria-label="Waktu tersisa">25:00</span>
@@ -172,16 +183,7 @@
             <button class="link-btn" id="pomodoroReset" type="button">Reset</button>
           </div>
           <p class="timer-status" id="pomodoroStatus" role="status" hidden></p>
-          <details class="timer-settings" id="pomodoroSettings">
-            <summary>Atur durasi</summary>
-            <form id="pomodoroDurations">
-              <div class="timer-fields">
-                <label>Fokus (menit)<input id="focusMinutes" type="number" inputmode="numeric" min="1" max="180" value="25" required /></label>
-                <label>Istirahat (menit)<input id="breakMinutes" type="number" inputmode="numeric" min="1" max="180" value="5" required /></label>
-              </div>
-              <button class="link-btn" type="submit">Simpan durasi</button>
-            </form>
-          </details>
+          <button class="link-btn timer-settings" id="openDurations" type="button" aria-haspopup="dialog" aria-controls="pomodoroSettings">⚙ Atur durasi</button>
         </section>
         <section class="sidebar-card">
           <div class="section-header"><h3>Character poses</h3></div>
@@ -220,6 +222,19 @@
       </button>
     </footer>
   </main>
+  <dialog class="letter-dialog duration-dialog" id="pomodoroSettings" aria-labelledby="durationTitle" lang="id">
+    <div class="duration-sheet">
+      <button class="letter-close" id="closeDurations" type="button" aria-label="Tutup pengaturan durasi">×</button>
+      <h2 id="durationTitle">Atur durasi</h2>
+      <form id="pomodoroDurations">
+        <div class="timer-fields">
+          <label>📚 Fokus (menit)<input id="focusMinutes" type="number" inputmode="numeric" min="1" max="180" value="25" required /></label>
+          <label>☕ Istirahat (menit)<input id="breakMinutes" type="number" inputmode="numeric" min="1" max="180" value="5" required /></label>
+        </div>
+        <button class="save-duration" type="submit">Simpan durasi</button>
+      </form>
+    </div>
+  </dialog>
   <dialog class="letter-dialog" id="dedicationLetter" lang="en" aria-labelledby="letterTitle">
     <div class="letter-envelope" aria-hidden="true"></div>
     <article class="letter-paper">
@@ -236,36 +251,41 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), shadow=$('petShadow'), bubble=$('speech');
 const letter = $('dedicationLetter');
-const letterTrigger = $('openLetter');
-const letterHost = window.frameElement?.ownerDocument ?? document;
-let hostLetterStyles;
-letterTrigger.addEventListener('click', () => {
-  // A dialog in the host document dims the Streamlit toolbar as well as the iframe.
-  if (letterHost !== document) {
-    hostLetterStyles = $('letterStyles').cloneNode(true);
-    letterHost.head.append(hostLetterStyles);
-    letterHost.body.append(letter);
-  }
-  letter.showModal();
-});
-letter.addEventListener('click', event => { if (event.target === letter) letter.close(); });
-letter.addEventListener('close', () => {
-  if (hostLetterStyles) {
-    hostLetterStyles.remove();
-    hostLetterStyles = null;
-    document.body.append(letter);
-  }
-  letterHost.defaultView.requestAnimationFrame(() => {
-    window.frameElement?.focus({preventScroll:true});
-    letterTrigger.focus({preventScroll:true});
+const durationDialog = $('pomodoroSettings');
+function bindPopup(popup, trigger, prepare) {
+  const host = window.frameElement?.ownerDocument ?? document;
+  let hostStyles;
+  trigger.addEventListener('click', () => {
+    if (popup.open) return;
+    prepare?.();
+    // The host backdrop also covers the Streamlit toolbar.
+    if (host !== document) {
+      hostStyles = $('letterStyles').cloneNode(true);
+      host.head.append(hostStyles);
+      host.body.append(popup);
+    }
+    popup.showModal();
   });
-});
-window.addEventListener('pagehide', () => {
-  if (hostLetterStyles) {
-    letter.remove();
-    hostLetterStyles.remove();
-  }
-});
+  popup.addEventListener('click', event => { if (event.target === popup) popup.close(); });
+  popup.addEventListener('close', () => {
+    if (hostStyles) {
+      hostStyles.remove();
+      hostStyles = null;
+      document.body.append(popup);
+    }
+    host.defaultView.requestAnimationFrame(() => {
+      window.frameElement?.focus({preventScroll:true});
+      trigger.focus({preventScroll:true});
+    });
+  });
+  window.addEventListener('pagehide', () => {
+    if (hostStyles) {
+      popup.remove();
+      hostStyles.remove();
+    }
+  });
+}
+bindPopup(letter, $('openLetter'));
 const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
 let current='idle',stateAt=performance.now(),timeoutAt=0;
 const btns=[...document.querySelectorAll('[data-state]')];
@@ -290,6 +310,7 @@ const newPoses = {
  stretch:[[29,2100],[0,250]],
  tap:[[0,150],[30,190],[0,190],[30,240],[0,230]],
  closeBook:[[9,220],[31,1680]],
+ ponderBook:[[9,260],[32,1630],[9,350]],
 };
 const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
@@ -330,6 +351,7 @@ const eyeBounds = [
  [[116,159,160,203],[193,168,239,213]],
  [[129,141,171,183],[211,141,253,183]],
  [[131,172,173,214],[208,172,250,215]],
+ [[126,174,176,214],[210,167,258,208]],
 ];
 let nextBlinkAt = performance.now() + 2600;
 let blinkStartedAt = -Infinity;
@@ -380,6 +402,9 @@ const contextualStories = {
  note:[
   {pose:'note',duration:2295,line:'Aku catat bagian ini dulu.'},
  ],
+ ponder:[
+  {pose:'ponderBook',duration:2240,line:'Hmm… aku pikirin bagian ini dulu.'},
+ ],
  stretch:[
   {pose:'stretch',duration:2350,line:'Akhirnya kaki bisa istirahat.'},
  ],
@@ -390,8 +415,25 @@ const contextualStories = {
  snack:[
   {pose:'walkLeft',duration:1300,line:'Hmm, ada cemilan nggak ya?'},
   {pose:'look',duration:1500,line:''},
-  {pose:'walkRight',duration:1300,line:'Nggak ada... minum air aja deh.'},
-  {pose:'sip',duration:2050,line:'Kamu udah minum belum?'},
+  {pose:'walkRight',duration:1300,line:'Nggak ada… jalan santai aja.'},
+ ],
+ hydrate:[
+  {pose:'sip',duration:2050,line:'Minum dulu, yuk.'},
+ ],
+ breakEnd:[
+  {pose:'waiting',duration:1700,line:'Sebentar lagi kita lanjut, ya.'},
+ ],
+};
+const sessionStories = {
+ focus:[
+  {at:.22,steps:contextualStories.ponder},
+  {at:.46,steps:contextualStories.note},
+  {at:.72,steps:contextualStories.focus},
+ ],
+ break:[
+  {at:.20,steps:contextualStories.hydrate},
+  {at:.46,steps:contextualStories.snack},
+  {at:.78,steps:contextualStories.breakEnd},
  ],
 };
 const dustDelay = () => 360_000 + Math.random() * 30_000;
@@ -408,6 +450,7 @@ Object.assign(states, {
  stretch:{title:'Selonjoran',subtitle:'Meluruskan kaki sebentar',emoji:'☀️',bubble:'Akhirnya kaki bisa istirahat.',once:true},
  tap:{title:'Ketuk kaca',subtitle:'Mengetuk layar pelan',emoji:'🐾',bubble:'Tok, tok…',once:true},
  closeBook:{title:'Tutup buku',subtitle:'Memeluk buku setelah belajar',emoji:'📕',bubble:'Sampai halaman berikutnya.',once:true},
+ ponderBook:{title:'Mikir sambil baca',subtitle:'Mencerna bacaan sebentar',emoji:'🤔',bubble:'Hmm… aku pikirin bagian ini dulu.',once:true},
 });
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
 function pose(name, {returnTo, ambient = false, duration} = {}){
@@ -484,7 +527,7 @@ function renderNewPose(now, elapsed) {
   const extra = cell >= 26;
   const index = extra ? cell - 26 : cell;
   const columns = extra ? 3 : 6;
-  const rows = extra ? 2 : 5;
+  const rows = extra ? 3 : 5;
   newPet.classList.toggle('extra-poses', extra);
   newPet.style.backgroundPosition = `${index % columns * 100 / (columns - 1)}% ${Math.floor(index / columns) * 100 / (rows - 1)}%`;
   currentNewCell = cell;
@@ -501,10 +544,10 @@ function animate(now){
    else pose(returnPose);
  }
  if (manualPoseExpiresAt && now >= manualPoseExpiresAt && !document.hidden) {
-   if (pomodoroEnd !== null && pomodoroMode.value === 'focus') pose('focus');
+   if (pomodoroEnd !== null && pomodoroMode === 'focus') pose('focus');
    else pose('review', {returnTo:'idle'});
  }
- if(!activeStory && current==='idle' && pomodoroEnd===null && !document.hidden && !letter.open){
+ if(!activeStory && current==='idle' && pomodoroEnd===null && !document.hidden && !letter.open && !durationDialog.open){
    if (now >= nextDustStory) {
      nextDustStory = Infinity;
      startStory(contextualStories.dust, 'idle');
@@ -550,7 +593,7 @@ function animate(now){
  requestAnimationFrame(animate);
 }
 function selectPose(name) {
-  const focusing = pomodoroEnd !== null && pomodoroMode.value === 'focus';
+  const focusing = pomodoroEnd !== null && pomodoroMode === 'focus';
   pose(name, {returnTo: states[name].once && focusing ? 'focus' : undefined});
   if (name !== 'idle') {
     const now = performance.now();
@@ -619,7 +662,14 @@ nailongSize.addEventListener('change', () => {
 applyNailongSize();
 new ResizeObserver(applyNailongSize).observe(scene);
 
-const pomodoroMode = $('pomodoroMode');
+const pomodoroModes = $('pomodoroModes');
+const modeRadios = {focus:$('modeFocus'), break:$('modeBreak')};
+let pomodoroMode = 'focus';
+function setPomodoroMode(mode) {
+  pomodoroMode = mode;
+  modeRadios[mode].checked = true;
+  pomodoroModes.dataset.mode = mode;
+}
 const pomodoroTime = $('pomodoroTime');
 const pomodoroToggle = $('pomodoroToggle');
 const pomodoroStatus = $('pomodoroStatus');
@@ -642,13 +692,17 @@ const pomodoroDurations = {
   focus: pomodoroInputs.focus.valueAsNumber * 60_000,
   break: pomodoroInputs.break.valueAsNumber * 60_000,
 };
-let pomodoroSessionDuration = pomodoroDurations[pomodoroMode.value];
+bindPopup(durationDialog, $('openDurations'), () => {
+  for (const [mode, input] of Object.entries(pomodoroInputs)) {
+    input.value = pomodoroDurations[mode] / 60_000;
+  }
+});
+$('closeDurations').addEventListener('click', () => durationDialog.close());
+let pomodoroSessionDuration = pomodoroDurations[pomodoroMode];
 let pomodoroRemaining = pomodoroSessionDuration;
 let pomodoroEnd = null;
 let pomodoroTick = null;
-let pomodoroStoryPlayed = false;
-let focusNotePlayed = false;
-let snackStoryAfter = 60_000;
+let nextSessionStory = 0;
 
 function renderPomodoro() {
   const seconds = Math.ceil(pomodoroRemaining / 1000);
@@ -670,31 +724,25 @@ function renderPomodoro() {
 function resetPomodoro() {
   clearTimeout(pomodoroTick);
   pomodoroEnd = null;
-  pomodoroSessionDuration = pomodoroDurations[pomodoroMode.value];
+  pomodoroSessionDuration = pomodoroDurations[pomodoroMode];
   pomodoroRemaining = pomodoroSessionDuration;
-  pomodoroStoryPlayed = false;
-  focusNotePlayed = false;
-  snackStoryAfter = Math.min(60_000 + Math.random() * 60_000, pomodoroSessionDuration - 7000);
+  nextSessionStory = 0;
   renderPomodoro();
 }
 
 function checkPomodoroStory() {
-  if (activeStory || manualPoseExpiresAt || document.hidden || letter.open) return;
+  const restingPose = pomodoroMode === 'focus' ? 'focus' : 'idle';
+  if (current !== restingPose || activeStory || manualPoseExpiresAt || document.hidden || letter.open || durationDialog.open) return;
   const elapsed = pomodoroSessionDuration - pomodoroRemaining;
-  if (!pomodoroStoryPlayed && pomodoroMode.value === 'focus' && current === 'focus' &&
-      elapsed >= pomodoroSessionDuration / 2 && pomodoroRemaining >= 4000) {
-    pomodoroStoryPlayed = true;
-    startStory(contextualStories.focus, 'focus', 'focus');
-  } else if (!focusNotePlayed && pomodoroMode.value === 'focus' && current === 'focus' &&
-      pomodoroSessionDuration >= 480_000 && elapsed >= pomodoroSessionDuration / 3 &&
-      elapsed < pomodoroSessionDuration / 2 - 10_000) {
-    focusNotePlayed = true;
-    startStory(contextualStories.note, 'focus', 'focus');
-  } else if (!pomodoroStoryPlayed && pomodoroMode.value === 'break' && current === 'idle' &&
-      elapsed >= Math.max(60_000, snackStoryAfter) && pomodoroRemaining >= 6500) {
-    pomodoroStoryPlayed = true;
-    startStory(contextualStories.snack, 'idle', 'break');
-  }
+  const schedule = sessionStories[pomodoroMode];
+  // If the tab was hidden for a while, use the latest scene instead of replaying a backlog.
+  const index = schedule.findLastIndex(({at,steps}, index) =>
+    index >= nextSessionStory && elapsed >= at * pomodoroSessionDuration &&
+    pomodoroRemaining >= steps.reduce((total, step) => total + step.duration, 600)
+  );
+  if (index < 0) return;
+  nextSessionStory = index + 1;
+  startStory(schedule[index].steps, restingPose, pomodoroMode);
 }
 
 function updatePomodoro() {
@@ -702,8 +750,8 @@ function updatePomodoro() {
   if (pomodoroEnd === null) return;
   pomodoroRemaining = Math.max(0, pomodoroEnd - Date.now());
   if (pomodoroRemaining === 0) {
-    const finishedFocus = pomodoroMode.value === 'focus';
-    pomodoroMode.value = finishedFocus ? 'break' : 'focus';
+    const finishedFocus = pomodoroMode === 'focus';
+    setPomodoroMode(finishedFocus ? 'break' : 'focus');
     pomodoroStatus.textContent = finishedFocus
       ? '100% — Sesi fokus selesai. Waktunya istirahat.'
       : '100% — Istirahat selesai. Siap lanjut fokus?';
@@ -727,13 +775,12 @@ pomodoroToggle.addEventListener('click', () => {
   pomodoroStatus.hidden = true;
   if (pomodoroEnd === null) {
     if (pomodoroRemaining === pomodoroSessionDuration) {
-      snackStoryAfter = Math.min(60_000 + Math.random() * 60_000, pomodoroSessionDuration - 7000);
-      if (pomodoroMode.value === 'focus') {
+      if (pomodoroMode === 'focus') {
         pose('wave', {returnTo:'focus'});
       } else {
         startStory(contextualStories.stretch, 'idle', 'break');
       }
-    } else if (pomodoroMode.value === 'focus') {
+    } else if (pomodoroMode === 'focus') {
       pose('focus');
     }
     pomodoroEnd = Date.now() + pomodoroRemaining;
@@ -752,7 +799,10 @@ function restartPomodoro() {
   leaveFocusPose();
   resetPomodoro();
 }
-pomodoroMode.addEventListener('change', restartPomodoro);
+pomodoroModes.addEventListener('change', event => {
+  setPomodoroMode(event.target.value);
+  restartPomodoro();
+});
 $('pomodoroReset').addEventListener('click', restartPomodoro);
 document.addEventListener('visibilitychange', updatePomodoro);
 $('pomodoroDurations').addEventListener('submit', event => {
@@ -774,7 +824,7 @@ $('pomodoroDurations').addEventListener('submit', event => {
     ? 'Durasi baru berlaku mulai sesi berikutnya.'
     : 'Durasi diperbarui.';
   pomodoroStatus.hidden = false;
-  $('pomodoroSettings').open = false;
+  durationDialog.close();
 });
 renderPomodoro();
 
