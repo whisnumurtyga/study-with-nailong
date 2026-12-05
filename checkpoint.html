@@ -12,8 +12,26 @@
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #99b8a9;outline-offset:3px}
     .shell{max-width:1820px;margin:auto;padding:14px clamp(24px,3vw,44px) 24px}
     .shell h1{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
-    .dedication{margin:0 0 16px;color:#5f6e63;font-size:12px;line-height:1.5}
-    .dedication a{color:#346349;font-weight:750}
+    .letter-footer{display:flex;justify-content:center;margin-top:18px}
+    .letter-trigger,.letter-close{display:grid;place-items:center;border:1px solid #dfdcd0;background:#fffaf0;color:#536653}
+    .letter-trigger{width:42px;height:42px;border-radius:13px}
+    .letter-trigger:hover,.letter-close:hover{background:#fff1d4;color:#303e32}
+    .letter-dialog{position:fixed;inset:auto auto auto 50%;margin:0;translate:-50% 0;overflow:visible;width:min(432px,calc(100% - 40px));max-width:none;padding:0;border:0;background:transparent;color:var(--ink)}
+    .letter-dialog::backdrop{background:rgba(37,48,42,.55)}
+    .letter-envelope{position:absolute;top:-21px;left:calc(50% - 53px);width:106px;height:65px;perspective:200px}
+    .letter-envelope::before,.letter-envelope::after{content:"";position:absolute;inset:0;border-radius:7px;background:#f0bd68}
+    .letter-envelope::after{background:#ffdf9b;clip-path:polygon(0 0,100% 0,50% 68%);transform-origin:top}
+    .letter-paper{position:relative;margin-top:29px;padding:30px 25px 22px;max-height:calc(100dvh - 110px);overflow:auto;border:1px solid #eadac0;border-radius:18px;background:#fffaf0;box-shadow:0 18px 50px #2b302445}
+    .letter-dialog[open] .letter-envelope::after{animation:letter-flap 360ms ease-out both}
+    .letter-dialog[open] .letter-paper{animation:letter-unfold 440ms 200ms cubic-bezier(.19,.75,.37,1) both}
+    .letter-close{position:absolute;right:12px;top:12px;border-radius:9px;width:30px;height:30px;font-size:19px;line-height:1}
+    .letter-paper h2{margin:0 0 13px;padding-right:20px;font:700 27px Georgia,serif}
+    .letter-paper p{font-size:14px;line-height:1.65;margin:0 0 13px}
+    .letter-credit{padding-top:13px;margin-bottom:0!important;border-top:1px solid #eadac0;color:#5f6e63;font-size:12px!important}
+    .letter-credit a{color:#346349;font-weight:750}
+    @keyframes letter-flap{from{transform:rotateX(0)}to{transform:rotateX(175deg)}}
+    @keyframes letter-unfold{from{opacity:0;transform:translateY(20px) scale(.94);clip-path:inset(0 0 80% 0 round 18px)}to{opacity:1;transform:none;clip-path:inset(0 round 18px)}}
+    @media(prefers-reduced-motion:reduce){.letter-dialog[open] .letter-envelope::after,.letter-dialog[open] .letter-paper{animation:none}.letter-envelope::after{transform:rotateX(175deg)}}
     h1{font-size:clamp(29px,3.4vw,43px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 11px;font-weight:850} .subtitle{margin:0 0 25px;color:#798079;font-size:14px;line-height:1.55}
     .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:23px;align-items:start}
     .viewer-card,.sidebar-card{border:1px solid rgba(223,224,212,.96);background:var(--panel);box-shadow:var(--shadow);border-radius:25px;overflow:hidden}
@@ -102,7 +120,6 @@
 <body>
   <main class="shell">
     <h1>Study with Nailong</h1>
-    <p class="dedication">Created by <a href="https://github.com/whisnumurtyga">@whisnumurtyga</a> · For someone special who loves Nailong.</p>
     <div class="workspace">
       <section class="viewer-card">
         <div class="viewer-header">
@@ -171,11 +188,42 @@
         </section>
       </aside>
     </div>
+    <footer class="letter-footer" lang="en">
+      <button class="letter-trigger" id="openLetter" type="button" aria-label="Open letter" aria-haspopup="dialog" aria-controls="dedicationLetter" title="Open letter">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
+        </svg>
+      </button>
+    </footer>
   </main>
+  <dialog class="letter-dialog" id="dedicationLetter" lang="en" aria-labelledby="letterTitle">
+    <div class="letter-envelope" aria-hidden="true"></div>
+    <article class="letter-paper">
+      <form method="dialog"><button class="letter-close" type="submit" aria-label="Close letter">×</button></form>
+      <h2 id="letterTitle">For someone who means a lot to me</h2>
+      <p>I know how much you love Nailong, so I made this little corner for you. I wanted him to keep you company while you work, study, read a book, or take a moment for yourself.</p>
+      <p>I hope he makes the busy days feel a little softer and the quiet ones a little less lonely.</p>
+      <p>With love,<br>Whisnu</p>
+      <p class="letter-credit">Created by <a href="https://github.com/whisnumurtyga" target="_blank" rel="noopener noreferrer"><strong>@whisnumurtyga</strong></a> · For someone special who loves Nailong.</p>
+    </article>
+  </dialog>
   <script>
 /* Study with Nailong — timing and motion for the local atlas. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), shadow=$('petShadow'), bubble=$('speech');
+const letter = $('dedicationLetter');
+const letterTrigger = $('openLetter');
+function placeLetter() {
+  const anchor = letterTrigger.getBoundingClientRect();
+  letter.style.top = Math.max(24, anchor.top - letter.offsetHeight - 12) + 'px';
+}
+letterTrigger.addEventListener('click', () => {
+  letter.style.top = Math.max(24, letterTrigger.getBoundingClientRect().top - 380) + 'px';
+  letter.showModal();
+  placeLetter();
+});
+window.addEventListener('resize', () => { if (letter.open) placeLetter(); });
+letter.addEventListener('click', event => { if (event.target === letter) letter.close(); });
 const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
 let current='idle',stateAt=performance.now(),timeoutAt=0;
 const btns=[...document.querySelectorAll('[data-state]')];
