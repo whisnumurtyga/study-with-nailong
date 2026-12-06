@@ -155,7 +155,7 @@
           <div class="scene-floor-lines"></div><div class="scene-rug"></div>
           <div class="desk"></div><div class="laptop"></div>
           <div class="plant"><span class="stem"></span><span class="leaf"></span><span class="leaf two"></span><span class="leaf three"></span><span class="pot"></span></div>
-          <div class="speech" id="speech">Hai! Yuk belajar bareng ✨</div>
+          <div class="speech" id="speech" hidden></div>
           <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span></div></div></div>
         </div>
         <div class="scene-footer"><div class="stat-line"><span class="round-icon" id="stateIcon">☀️</span><div class="state-text"><b id="stateName">Idle</b><span id="stateDescription">Nailong lagi santai</span></div></div></div>
@@ -286,7 +286,7 @@ function bindPopup(popup, trigger, prepare) {
   });
 }
 bindPopup(letter, $('openLetter'));
-const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:'Hai! Yuk belajar bareng ✨'},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
+const states={idle:{title:'Idle',subtitle:'Nailong lagi santai',emoji:'☀️',bubble:''},wave:{title:'Wave',subtitle:'Nailong menyapamu',emoji:'👋',bubble:'Halooo! 👋',once:true},jump:{title:'Jump',subtitle:'Melompat kegirangan',emoji:'⭐',bubble:'Yeay! Hebat banget! ⭐',once:true},waiting:{title:'Waiting',subtitle:'Nunggu dengan sabar',emoji:'💭',bubble:'Aku temenin, ya! 📚'},review:{title:'Thinking',subtitle:'Sedang berpikir',emoji:'🤔',bubble:'Hmm… coba kita pikirin 💭'},tired:{title:'Tired',subtitle:'Lagi agak lelah',emoji:'🥺',bubble:'Boleh istirahat bentar 🫧'},walkRight:{title:'Walk right',subtitle:'Jalan ke kanan',emoji:'➡️',bubble:'Aku jalan-jalan dulu!'},walkLeft:{title:'Walk left',subtitle:'Jalan ke kiri',emoji:'⬅️',bubble:'Mau ke sini dulu!'},look:{title:'Look around',subtitle:'Melihat sekeliling',emoji:'👀',bubble:'Kamu lagi ngapain? 👀'}};
 let current='idle',stateAt=performance.now(),timeoutAt=0;
 const btns=[...document.querySelectorAll('[data-state]')];
 const idlePause = () => 18_000 + Math.random() * 14_000;
@@ -306,7 +306,7 @@ const newPoses = {
  focus:[[9,1150],[17,145],[23,290],[17,110],[9,3300]],
  peek:[[9,230],[26,1510],[9,260]],
  note:[[9,210],[27,1850],[9,235]],
- sip:[[28,1800],[0,250]],
+ sip:[[28,6200],[0,300]],
  stretch:[[29,2100],[0,250]],
  tap:[[0,150],[30,190],[0,190],[30,240],[0,230]],
  closeBook:[[9,220],[31,1680]],
@@ -421,7 +421,7 @@ const contextualStories = {
   {pose:'walkRight',duration:1300,line:'Nggak ada… jalan santai aja.'},
  ],
  hydrate:[
-  {pose:'sip',duration:2050,line:'Minum dulu, yuk.'},
+  {pose:'sip',duration:newPoseDurations.sip,line:'Minum dulu, yuk.'},
  ],
  breakEnd:[
   {pose:'waiting',duration:1700,line:'Sebentar lagi kita lanjut, ya.'},
