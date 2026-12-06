@@ -292,25 +292,27 @@ const btns=[...document.querySelectorAll('[data-state]')];
 const idlePause = () => 18_000 + Math.random() * 14_000;
 const newPet = $('newPet');
 const walkFrames = [[6,145],[13,155],[14,145],[13,155]];
+const jumpTakeoff = 720;
+const jumpFlight = 670;
 // Each row holds [atlas cell, milliseconds, optional horizontal flip].
 const newPoses = {
  idle:[[0,1000]],
- wave:[[0,80],[11,105],[2,120],[12,110],[2,125],[12,110],[2,115],[11,115],[0,120]],
+ wave:[[0,350],[11,300],[2,360],[12,280],[2,320],[12,280],[2,740],[11,350],[0,300]],
  waiting:[[3,760],[25,450],[18,490],[3,740]],
  review:[[4,800],[19,520],[22,440],[4,650]],
  tired:[[5,820],[24,350],[20,460],[24,280],[5,650]],
  walkRight:walkFrames,
  walkLeft:walkFrames,
  look:[[0,360],[21,145],[7,430],[21,145],[0,320],[21,145,true],[7,430,true],[21,145,true]],
- jump:[[15,135],[16,120],[8,305],[16,120],[15,115],[0,85]],
+ jump:[[15,jumpTakeoff],[16,160],[8,350],[16,160],[15,450],[0,1350]],
  focus:[[9,1150],[17,145],[23,290],[17,110],[9,3300]],
- peek:[[9,230],[26,1510],[9,260]],
- note:[[9,210],[27,1850],[9,235]],
+ peek:[[9,420],[26,3250],[9,420]],
+ note:[[9,420],[27,4550],[9,420]],
  sip:[[28,6200],[0,300]],
- stretch:[[29,2100],[0,250]],
- tap:[[0,150],[30,190],[0,190],[30,240],[0,230]],
- closeBook:[[9,220],[31,1680]],
- ponderBook:[[9,260],[32,1630],[9,350]],
+ stretch:[[29,5700],[0,300]],
+ tap:[[0,520],[30,260],[0,360],[30,460],[0,1500]],
+ closeBook:[[9,550],[31,4550]],
+ ponderBook:[[9,440],[32,3900],[9,440]],
 };
 const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
@@ -382,49 +384,49 @@ const idleStories = [
     {pose:'waiting', line:'Oke, aku ikut tenang dulu.'},
   ],
   [
-    {pose:'tap',duration:1000,line:'Tok, tok…'},
-    {pose:'waiting',duration:1800,line:'Aku masih di sini, kok.'},
+    {pose:'tap',line:'Tok, tok…'},
+    {pose:'waiting',line:'Aku masih di sini, kok.'},
   ],
 ];
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
 const contextualStories = {
  focusStart:[
-  {pose:'wave',duration:1100,line:'Aku siap. Yuk, kita fokus.'},
+  {pose:'wave',line:'Aku siap. Yuk, kita fokus.'},
  ],
  dust:[
-  {pose:'look',duration:1200,line:'Eh, apa tuh lewat?'},
-  {pose:'walkLeft',duration:1400,line:''},
-  {pose:'jump',duration:700,line:'Hap!'},
-  {pose:'review',duration:2100,line:'Oh... cuma debu layar.'},
+  {pose:'look',line:'Eh, apa tuh lewat?'},
+  {pose:'walkLeft',line:''},
+  {pose:'jump',line:'Hap!'},
+  {pose:'review',line:'Oh... cuma debu layar.'},
  ],
  focus:[
-  {pose:'peek',duration:2000,line:''},
-  {pose:'focus',duration:1600,line:'Aku lanjut baca dulu, ya.'},
+  {pose:'peek',line:''},
+  {pose:'focus',line:'Aku lanjut baca dulu, ya.'},
  ],
  note:[
-  {pose:'note',duration:2295,line:'Aku catat bagian ini dulu.'},
+  {pose:'note',line:'Aku catat bagian ini dulu.'},
  ],
  ponder:[
-  {pose:'ponderBook',duration:2240,line:'Hmm… aku pikirin bagian ini dulu.'},
+  {pose:'ponderBook',line:'Hmm… aku pikirin bagian ini dulu.'},
  ],
  stretch:[
-  {pose:'stretch',duration:2350,line:'Akhirnya kaki bisa istirahat.'},
+  {pose:'stretch',line:'Akhirnya kaki bisa istirahat.'},
  ],
  finished:[
-  {pose:'closeBook',duration:1900,line:'Bukunya tutup dulu. Kita selesai!'},
-  {pose:'wave',duration:1100,line:'Kerja bagus hari ini.'},
+  {pose:'closeBook',line:'Bukunya tutup dulu. Kita selesai!'},
+  {pose:'wave',line:'Kerja bagus hari ini.'},
  ],
  snack:[
-  {pose:'walkLeft',duration:1300,line:'Hmm, ada cemilan nggak ya?'},
-  {pose:'look',duration:1500,line:''},
-  {pose:'walkRight',duration:1300,line:'Nggak ada… jalan santai aja.'},
+  {pose:'walkLeft',line:'Hmm, ada cemilan nggak ya?'},
+  {pose:'look',line:''},
+  {pose:'walkRight',line:'Nggak ada… jalan santai aja.'},
  ],
  hydrate:[
-  {pose:'sip',duration:newPoseDurations.sip,line:'Minum dulu, yuk.'},
+  {pose:'sip',line:'Minum dulu, yuk.'},
  ],
  breakEnd:[
-  {pose:'waiting',duration:1700,line:'Sebentar lagi kita lanjut, ya.'},
+  {pose:'waiting',line:'Sebentar lagi kita lanjut, ya.'},
  ],
 };
 const sessionStories = {
@@ -463,7 +465,7 @@ function pose(name, {returnTo, ambient = false, duration} = {}){
  current = name;
  stateAt = now;
  returnPose = returnTo ?? 'idle';
- const poseDuration = duration ?? Math.max(ambient ? 2_400 : 0, newPoseDurations[name]);
+ const poseDuration = duration ?? newPoseDurations[name];
  timeoutAt = returnTo || states[name].once
    ? now + poseDuration
    : 0;
@@ -475,10 +477,15 @@ function startStory(steps, returnTo) {
  activeStory = {steps:[...steps],returnTo};
  playStoryStep();
 }
+function storyStepDuration({pose, line}) {
+ const words = line.trim().split(/\s+/).length;
+ const readingTime = line ? Math.max(4000, 850 + words * 380) : 2400;
+ return Math.max(newPoseDurations[pose], readingTime);
+}
 function playStoryStep() {
  const next = activeStory.steps.shift();
  if (next) {
-  pose(next.pose, {returnTo:activeStory.returnTo, ambient:true, duration:next.duration});
+  pose(next.pose, {returnTo:activeStory.returnTo, ambient:true, duration:storyStepDuration(next)});
   say(next.line);
  } else {
   const end = activeStory.returnTo;
@@ -567,12 +574,12 @@ function animate(now){
   if(current==='review'||current==='waiting'){rotation=1.45*Math.sin(t*1.0);y=-1.7*Math.sin(t*1.5);}
   if(current==='tired'){y=4+1.5*Math.sin(t*1.25);rotation=1.2*Math.sin(t*.78);sy=.966+.009*Math.sin(t*1.3);}
   if(current==='wave'){rotation+=2.7*Math.sin(age*11);y-=2.4*Math.sin(age*8);}
-  if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;const limit=dir===1?walkRightLimit:walkLeftLimit;x=dir*Math.min(age/1.6,1)*limit;rotation=2*Math.sin(age*10);}
+  if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;const limit=dir===1?walkRightLimit:walkLeftLimit;x=dir*Math.min(age/2.6,1)*limit;rotation=2*Math.sin(age*10);}
   if(current==='jump'){
-   const flight = Math.min(1, Math.max(0, (elapsed - 135) / 545));
+   const flight = Math.min(1, Math.max(0, (elapsed - jumpTakeoff) / jumpFlight));
    const hop = 4 * flight * (1 - flight);
-   const squash = Math.max(0, 1 - Math.abs(elapsed - 82) / 82)
-     + Math.max(0, 1 - Math.abs(elapsed - 721) / 54);
+   const squash = Math.max(0, 1 - Math.abs(elapsed - 510) / 210)
+     + Math.max(0, 1 - Math.abs(elapsed - jumpTakeoff - jumpFlight - 130) / 130);
    y = -46 * hop;
    sx = 1 + .09 * squash;
    sy = 1 - .11 * squash;
@@ -585,8 +592,8 @@ function animate(now){
   if (current === 'sip') rotation += 1.7 * Math.sin(Math.PI * elapsed / newPoseDurations.sip);
   if (current === 'stretch') sy += .012 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
   if (current === 'tap') {
-   const knock = Math.max(0, 1 - Math.abs(elapsed - 225) / 75)
-     + Math.max(0, 1 - Math.abs(elapsed - 630) / 95);
+   const knock = Math.max(0, 1 - Math.abs(elapsed - 620) / 100)
+     + Math.max(0, 1 - Math.abs(elapsed - 1240) / 100);
    sx += .035 * knock;
    sy += .035 * knock;
   }
@@ -741,7 +748,7 @@ function checkPomodoroStory() {
   // If the tab was hidden for a while, use the latest scene instead of replaying a backlog.
   const index = schedule.findLastIndex(({at,steps}, index) =>
     index >= nextSessionStory && elapsed >= at * pomodoroSessionDuration &&
-    pomodoroRemaining >= steps.reduce((total, step) => total + step.duration, 600)
+    pomodoroRemaining >= steps.reduce((total, step) => total + storyStepDuration(step), 600)
   );
   if (index < 0) return;
   nextSessionStory = index + 1;
