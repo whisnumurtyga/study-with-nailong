@@ -102,7 +102,8 @@
     .pet-rig{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;z-index:2}
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
-    .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 300%}
+    .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 400%}
+    .pose-btn[data-state="popcorn"]{grid-column:1 / -1}
     .sprite-lid{display:none;position:absolute;clip-path:inset(0 0 var(--lid-open,100%) 0);background:radial-gradient(ellipse,#ffca25 0 62%,#ffca2500 76%)}
     .sprite-lid::after{content:"";position:absolute;left:17%;right:17%;top:52%;height:14%;border-bottom:1.5px solid #855320;border-radius:0 0 50% 50%}
     .new-pet.blink-overlay .sprite-lid{display:block}
@@ -204,6 +205,7 @@
             <button class="pose-btn" type="button" data-state="stretch" aria-pressed="false"><span class="emoji" aria-hidden="true">☀️</span><span class="name">Selonjoran</span></button>
             <button class="pose-btn" type="button" data-state="tap" aria-pressed="false"><span class="emoji" aria-hidden="true">🐾</span><span class="name">Ketuk kaca</span></button>
             <button class="pose-btn" type="button" data-state="closeBook" aria-pressed="false"><span class="emoji" aria-hidden="true">📕</span><span class="name">Tutup buku</span></button>
+            <button class="pose-btn" type="button" data-state="popcorn" aria-pressed="false"><span class="emoji" aria-hidden="true">🍿</span><span class="name">Makan popcorn</span></button>
           </div>
           <div class="switch-line">
             <label for="nailongSize">Ukuran Nailong</label>
@@ -313,6 +315,7 @@ const newPoses = {
  tap:[[0,520],[30,260],[0,360],[30,460],[0,1500]],
  closeBook:[[9,550],[31,4550]],
  ponderBook:[[9,440],[32,3900],[9,440]],
+ popcorn:[[33,1250],[34,600],[35,900],[33,850],[34,600],[35,1100],[33,1700]],
 };
 const newPoseDurations = Object.fromEntries(
  Object.entries(newPoses).map(([name, frames]) => [name, frames.reduce((total, [, ms]) => total + ms, 0)])
@@ -354,6 +357,9 @@ const eyeBounds = [
  [[129,141,171,183],[211,141,253,183]],
  [[131,172,173,214],[208,172,250,215]],
  [[126,174,176,214],[210,167,258,208]],
+ [[131,175,173,216],[207,175,249,216]],
+ [[131,175,173,215],[207,175,249,215]],
+ [[130,175,173,216],[206,175,249,216]],
 ];
 let nextBlinkAt = performance.now() + 2600;
 let blinkStartedAt = -Infinity;
@@ -418,9 +424,9 @@ const contextualStories = {
   {pose:'wave',line:'Kerja bagus hari ini.'},
  ],
  snack:[
-  {pose:'walkLeft',line:'Hmm, ada cemilan nggak ya?'},
-  {pose:'look',line:''},
-  {pose:'walkRight',line:'Nggak ada… jalan santai aja.'},
+  {pose:'look',line:'Hmm, ada cemilan nggak ya?'},
+  {pose:'walkRight',line:'Eh, ketemu popcorn!'},
+  {pose:'popcorn',line:'Kriuk… pas banget buat rehat.'},
  ],
  hydrate:[
   {pose:'sip',line:'Minum dulu, yuk.'},
@@ -456,6 +462,7 @@ Object.assign(states, {
  tap:{title:'Ketuk kaca',subtitle:'Mengetuk layar pelan',emoji:'🐾',bubble:'Tok, tok…',once:true},
  closeBook:{title:'Tutup buku',subtitle:'Memeluk buku setelah belajar',emoji:'📕',bubble:'Sampai halaman berikutnya.',once:true},
  ponderBook:{title:'Mikir sambil baca',subtitle:'Mencerna bacaan sebentar',emoji:'🤔',bubble:'Hmm… aku pikirin bagian ini dulu.',once:true},
+ popcorn:{title:'Makan popcorn',subtitle:'Ngemil sambil istirahat',emoji:'🍿',bubble:'Kriuk… pas banget buat rehat.',once:true},
 });
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
 function pose(name, {returnTo, ambient = false, duration} = {}){
@@ -536,7 +543,7 @@ function renderNewPose(now, elapsed) {
   const extra = cell >= 26;
   const index = extra ? cell - 26 : cell;
   const columns = extra ? 3 : 6;
-  const rows = extra ? 3 : 5;
+  const rows = extra ? 4 : 5;
   newPet.classList.toggle('extra-poses', extra);
   newPet.style.backgroundPosition = `${index % columns * 100 / (columns - 1)}% ${Math.floor(index / columns) * 100 / (rows - 1)}%`;
   currentNewCell = cell;
@@ -590,6 +597,7 @@ function animate(now){
   }
   if (current === 'note') rotation += .65 * Math.sin(age * 9);
   if (current === 'sip') rotation += 1.7 * Math.sin(Math.PI * elapsed / newPoseDurations.sip);
+  if (current === 'popcorn' && currentNewCell === 35) sy += .007 * Math.sin(age * 19);
   if (current === 'stretch') sy += .012 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
   if (current === 'tap') {
    const knock = Math.max(0, 1 - Math.abs(elapsed - 620) / 100)
