@@ -64,7 +64,7 @@
     .laptop{position:absolute;width:100px;height:68px;right:26%;bottom:calc(30% + 21px);background:#aab9b5;border:6px solid #79918a;transform:skew(-6deg);border-radius:6px 6px 3px 3px;z-index:1}.laptop:after{content:"";position:absolute;bottom:-10px;left:-6px;width:108px;height:7px;background:#80928e;border-radius:2px}
     .scene-rug{position:absolute;left:17%;right:25%;bottom:8%;height:70px;background:#f1dfb6;border-radius:50%;border:3px solid #fff1d3;transform:rotate(-6deg);z-index:1;opacity:.85}
     .pet-zone{--sprite-w:300px;--sprite-h:325px;--breath:1;position:absolute;z-index:3;left:29%;bottom:14%;transform:translateX(-50%);width:var(--sprite-w);height:var(--sprite-h);display:flex;align-items:end;justify-content:center;cursor:pointer;user-select:none;outline:none}
-    .pet-zone:fomakcus-visible{outline:3px solid #5e947c;outline-offset:-6px;border-radius:15px}.pet-shadow{position:absolute;bottom:11px;width:130px;height:20px;background:#8e795c33;border-radius:50%;filter:blur(5px)}
+    .pet-zone:focus-visible{outline:3px solid #5e947c;outline-offset:-6px;border-radius:15px}.pet-shadow{position:absolute;bottom:11px;width:130px;height:20px;background:#8e795c33;border-radius:50%;filter:blur(5px)}
     .speech{position:absolute;left:52%;top:21%;z-index:5;background:#fffef8;border:1px solid #eee1c9;border-radius:16px 16px 16px 4px;box-shadow:0 8px 25px #836b4d1a;padding:12px 16px;font-weight:770;font-size:12px;color:#7c674c;max-width:160px;pointer-events:none;transition:opacity .2s}
     .scene-floor-lines{position:absolute;bottom:0;left:0;right:0;height:28%;background:repeating-linear-gradient(170deg,transparent 0,transparent 95px,#c4aa8740 96px,#c4aa8740 98px);z-index:0;pointer-events:none}
     .scene-footer{display:flex;align-items:center;justify-content:space-between;padding:17px 21px 19px;gap:12px}.stat-line{display:flex;align-items:center;gap:10px}.round-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#fff6dd;font-size:17px}.state-text b{font-size:12px;display:block}.state-text span{display:block;font-size:11px;color:#91968d;margin-top:2px}.foot-meta{font-size:12px;color:#92978e;font-weight:700;font-variant-numeric:tabular-nums}
@@ -98,17 +98,27 @@
     @media(max-width:650px){.topbar{align-items:start}.top-right{display:none}.shell{padding:16px}.workspace{gap:14px}.sidebar{display:flex}.scene{height:415px;margin:0 10px}.viewer-header{padding:16px}.scene-footer{padding:14px}.window{transform:scale(.75);transform-origin:top left}.shelf,.book-spines{right:6%}.poster{display:none}.plant{right:0;transform:scale(.75);transform-origin:bottom right}.desk{right:6%;width:146px}.laptop{right:13%}.pet-zone{left:36%;--sprite-w:250px;--sprite-h:271px}.speech{left:57%;top:20%}.viewer-card,.sidebar-card{border-radius:18px}.timer-main{font-size:50px}.pose-grid{grid-template-columns:repeat(3,1fr)}}
 
     /* Character-only 2.5D enhancements; keep the original cozy room and UI */
-    .pet-zone{outline:none;--shadow-scale:1;--shadow-opacity:.75;left:clamp(var(--nailong-clearance,0px),var(--pet-left,29%),calc(100% - var(--nailong-clearance,0px)))}
+    .pet-zone{pointer-events:none;--shadow-scale:1;--shadow-opacity:.75;left:clamp(var(--nailong-clearance,0px),var(--pet-left,29%),calc(100% - var(--nailong-clearance,0px)))}
     .pet-rig{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;z-index:2}
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 400%}
-    .new-pet[data-emotion="cry"]::before,.new-pet[data-emotion="cry"]::after{content:"";position:absolute;top:39%;width:4%;height:6%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#d4f8ff,#74cee9 62%,#56b9da);animation:tear-drop 1.15s ease-in infinite}
-    .new-pet[data-emotion="cry"]::before{left:39%}
-    .new-pet[data-emotion="cry"]::after{left:57%;animation-delay:.28s}
-    .new-pet[data-emotion="bump"]::before{content:"";position:absolute;top:19%;left:64%;width:9%;height:5%;border-radius:55% 60% 44% 42%;background:radial-gradient(ellipse at 40% 22%,#ffe684,#f3a62f 78%);transform:rotate(22deg)}
-    @keyframes tear-drop{0%{opacity:0;transform:translateY(-25%) scale(.65)}25%{opacity:.9}85%,100%{opacity:0;transform:translateY(150%)}}
-    @media(prefers-reduced-motion:reduce){.new-pet[data-emotion="cry"]::before,.new-pet[data-emotion="cry"]::after{animation:none}}
+    .pet-hit-area{position:absolute;inset:11% 17% 8%;border-radius:44% 44% 33% 33%;pointer-events:auto;cursor:pointer}
+    @media(hover:hover) and (pointer:fine){
+      .scene{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M11 18V6a2 2 0 0 1 4 0v9-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v4c0 5-3 8-8 8h-3c-3 0-5-2-7-4l-4-5a2 2 0 0 1 3-3l3 3Z' fill='%23ffd878' stroke='%23644827' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 13 5,pointer}
+      .scene:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M11 20v-7l-2-4a2 2 0 0 1 3-2l3 5v4-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v4c0 5-3 8-8 8h-3c-3 0-5-2-7-4l-4-5a2 2 0 0 1 3-3l3 3Z' fill='%23ffcb56' stroke='%23644827' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 11 8,pointer}
+      .pet-hit-area{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 22l-4-5a1.8 1.8 0 0 1 3-2l3 3-4-9a1.6 1.6 0 0 1 3-1l4 7-2-10a1.6 1.6 0 0 1 3-.5l3 10 1-9a1.6 1.6 0 0 1 3 .5l-.5 10 2-5a1.6 1.6 0 0 1 3 1l-2 10c-.7 4-4 7-8 7-3 0-6-2-8-7Z' fill='%23ffd878' stroke='%23644827' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 10q-1-4 3-7m23 16q2 3 0 6' fill='none' stroke='%23644827' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 16 16,pointer}
+    }
+    .glass-ripple{position:absolute;z-index:6;width:42px;height:42px;border:2px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px #9b7b4e80,inset 0 0 0 1px #9b7b4e55;translate:-50% -50%;pointer-events:none;animation:glass-ripple .52s ease-out both}
+    @keyframes glass-ripple{from{scale:.22;opacity:.95}to{scale:1.2;opacity:0}}
+    .new-pet[data-emotion="cry"]::before{content:"";position:absolute;top:39%;left:56%;width:3.2%;height:5%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#e0f8ff,#81cee3 72%,#68b8cd);animation:tear-drop 1.5s .8s ease-in both}
+    .new-pet[data-emotion="bump"]::before{content:"";position:absolute;top:18.8%;left:60.8%;width:8%;height:4.6%;border-radius:60% 55% 45% 40%;background:radial-gradient(ellipse at 49% 38%,#ffdc5d 4%,#f7c538 36%,#e5a22630 63%,#e5a22600 76%);transform:rotate(28deg)}
+    @keyframes tear-drop{0%{opacity:0;transform:translateY(-20%) scale(.65)}25%{opacity:.85}85%,100%{opacity:0;transform:translateY(125%)}}
+    @media(prefers-reduced-motion:reduce){
+      .new-pet[data-emotion="cry"]::before{animation:none}
+      .glass-ripple{animation:glass-fade .25s ease-out both}
+      @keyframes glass-fade{from{opacity:.8}to{opacity:0}}
+    }
     .sprite-lid{display:none;position:absolute;clip-path:inset(0 0 var(--lid-open,100%) 0);background:radial-gradient(ellipse,#ffca25 0 62%,#ffca2500 76%)}
     .sprite-lid::after{content:"";position:absolute;left:17%;right:17%;top:52%;height:14%;border-bottom:1.5px solid #855320;border-radius:0 0 50% 50%}
     .new-pet.blink-overlay .sprite-lid{display:block}
@@ -163,7 +173,7 @@
           <div class="desk"></div><div class="laptop"></div>
           <div class="plant"><span class="stem"></span><span class="leaf"></span><span class="leaf two"></span><span class="leaf three"></span><span class="pot"></span></div>
           <div class="speech" id="speech" hidden></div>
-          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span></div></div></div>
+          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span><span class="pet-hit-area"></span></div></div></div>
         </div>
         <div class="scene-footer"><div class="stat-line"><span class="round-icon" id="stateIcon">☀️</span><div class="state-text"><b id="stateName">Idle</b><span id="stateDescription">Nailong lagi santai</span></div></div></div>
       </section>
@@ -342,9 +352,10 @@ const newPoses = {
  settle:[[3,1800],[9,2700]],
  nodOff:[[5,900],[24,660],[20,1200],[24,180],[0,1560]],
  glanceTimer:[[29,650],[0,350],[21,180],[7,2450],[0,870]],
- cry:[[5,5200]],
+ bonk:[[0,430],[1,170],[5,3400]],
+ cry:[[5,5000]],
  sad:[[5,1800],[24,450],[5,2750]],
- bump:[[5,5100]],
+ bump:[[5,5000]],
  popcorn:[[33,1250],[34,600],[35,900],[33,850],[34,600],[35,1100],[33,1700]],
 };
 const newPoseDurations = Object.fromEntries(
@@ -494,9 +505,10 @@ const contextualStories = {
   {pose:'waiting',line:'Mau lanjut fokus atau rehat lagi?'},
  ],
  screenTap:[
-  {pose:'cry',line:'Aduh! Aku kaget…'},
-  {pose:'sad',line:'Pelan-pelan, ya. Aku masih di sini.'},
-  {pose:'bump',line:'Ada benjol kecil. Aku istirahat sebentar, ya.'},
+  {pose:'bonk',line:'Eh—bonk!',lineDelay:430},
+  {pose:'cry',line:''},
+  {pose:'bump',line:'Pelan-pelan dong… jidatku ikut kaget.'},
+  {pose:'wave',line:'Aku dadah dari sini aja deh.'},
  ],
 };
 const sessionStories = {
@@ -532,9 +544,10 @@ Object.assign(states, {
  settle:{...states.focus,title:'Cari posisi nyaman',once:true},
  nodOff:{...states.tired,title:'Hampir ketiduran',emoji:'😴',bubble:'Eh… aku masih bangun, kok.',once:true},
  glanceTimer:{...states.look,title:'Lirik timer',emoji:'⏱️',bubble:'Sisa waktunya berapa, ya?',once:true},
- cry:{title:'Menangis',subtitle:'Kaget karena kaca diketuk',emoji:'😢',bubble:'Aduh! Aku kaget…',once:true},
- sad:{title:'Sedih',subtitle:'Menunggu sampai lebih tenang',emoji:'🥺',bubble:'Pelan-pelan, ya. Aku masih di sini.',once:true},
- bump:{title:'Benjol',subtitle:'Nailong rehat sebentar',emoji:'🩹',bubble:'Ada benjol kecil. Aku istirahat sebentar, ya.',once:true},
+ bonk:{title:'Kejedot',subtitle:'Kaget waktu mendekati kaca',emoji:'💫',bubble:'Eh—bonk!',once:true},
+ cry:{title:'Menangis',subtitle:'Berkaca-kaca karena kaget',emoji:'😢',bubble:'',once:true},
+ sad:{title:'Sedih',subtitle:'Menunggu sampai lebih tenang',emoji:'🥺',bubble:'Pelan-pelan dong…',once:true},
+ bump:{title:'Benjol',subtitle:'Mulai tenang lagi',emoji:'🩹',bubble:'Pelan-pelan dong… jidatku ikut kaget.',once:true},
  popcorn:{title:'Makan popcorn',subtitle:'Ngemil sambil istirahat',emoji:'🍿',bubble:'Kriuk… pas banget buat rehat.',once:true},
 });
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
@@ -556,19 +569,21 @@ function pose(name, {returnTo, ambient = false, duration} = {}){
  if(!ambient) say(name==='focus' || name==='idle' ? '' : data.bubble);
  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===name)));}
 function startStory(steps, returnTo) {
- activeStory = {steps:[...steps],returnTo};
+ activeStory = {steps:[...steps],returnTo,sequence:steps,lineAt:0,line:''};
  playStoryStep();
 }
-function storyStepDuration({pose, line}) {
+function storyStepDuration({pose, line, lineDelay = 0}) {
  const words = line.trim().split(/\s+/).length;
  const readingTime = line ? Math.max(4000, 850 + words * 380) : 2400;
- return Math.max(newPoseDurations[pose], readingTime);
+ return Math.max(newPoseDurations[pose], lineDelay + readingTime);
 }
 function playStoryStep() {
  const next = activeStory.steps.shift();
  if (next) {
   pose(next.pose, {returnTo:activeStory.returnTo, ambient:true, duration:storyStepDuration(next)});
-  say(next.line);
+  activeStory.lineAt = next.lineDelay ? stateAt + next.lineDelay : 0;
+  activeStory.line = next.line;
+  say(activeStory.lineAt ? '' : next.line);
  } else {
   const end = activeStory.returnTo;
   pose(end);
@@ -634,6 +649,10 @@ function animate(now){
    if(activeStory) playStoryStep();
    else pose(returnPose);
  }
+ if (activeStory?.lineAt && now >= activeStory.lineAt) {
+   activeStory.lineAt = 0;
+   say(activeStory.line);
+ }
  if (manualPoseExpiresAt && now >= manualPoseExpiresAt && !document.hidden) {
    if (pomodoroEnd !== null && pomodoroMode === 'focus') pose('focus');
    else pose('review', {returnTo:'idle'});
@@ -661,6 +680,13 @@ function animate(now){
   y=-2.8*Math.sin(t*2.15);rotation=.9*Math.sin(t*1.22);sx=1+.006*Math.sin(t*2.2+1.2);sy=1+.010*Math.sin(t*2.15);
   if(current==='review'||current==='waiting'){rotation=1.45*Math.sin(t*1.0);y=-1.7*Math.sin(t*1.5);}
   if(current==='tired'){y=4+1.5*Math.sin(t*1.25);rotation=1.2*Math.sin(t*.78);sy=.966+.009*Math.sin(t*1.3);}
+  if (current === 'bonk') {
+   const lean = Math.min(1, elapsed / 430, Math.max(0, (660 - elapsed) / 230));
+   const recoil = Math.max(0, 1 - Math.abs(elapsed - 610) / 160);
+   rotation += 5 * lean - 7 * recoil;
+   sx += .05 * lean;
+   sy += .05 * lean - .07 * recoil;
+  }
   if (current === 'cry') rotation += 1.4 * Math.sin(age * 11) * Math.max(.25, 1 - age / 5);
   if (current === 'sad' || current === 'bump') rotation -= 2;
   if(current==='wave'){rotation+=2.7*Math.sin(age*11);y-=2.4*Math.sin(age*8);}
@@ -726,7 +752,14 @@ btns.forEach(b=>b.addEventListener('click',()=>selectPose(b.dataset.state)));
 $('resetPose').addEventListener('click',()=>pose('idle'));
 const greet=()=>selectPose('wave');zone.addEventListener('click',greet);zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();greet();}});
 scene.addEventListener('click', event => {
-  if (zone.contains(event.target) || ['cry','sad','bump'].includes(current)) return;
+  if (zone.contains(event.target) || activeStory?.sequence === contextualStories.screenTap) return;
+  const bounds = scene.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'glass-ripple';
+  ripple.style.left = `${event.clientX - bounds.left}px`;
+  ripple.style.top = `${event.clientY - bounds.top}px`;
+  ripple.addEventListener('animationend', () => ripple.remove(), {once:true});
+  scene.append(ripple);
   const returnTo = pomodoroEnd !== null && pomodoroMode === 'focus' ? 'focus' : 'idle';
   startStory(contextualStories.screenTap, returnTo);
 });
