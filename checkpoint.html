@@ -132,6 +132,7 @@
       .switch-line{margin-top:8px}
     }
     @media(min-width:1500px){
+      .viewer-card .scene{height:calc(clamp(415px,29vw,540px) + var(--desktop-room-extra,0px))}
       .sidebar-card:last-child{flex:1;display:flex;flex-direction:column}
       .pose-grid{flex:1}
     }
@@ -252,6 +253,17 @@
 /* Study with Nailong — timing and motion for the local atlas. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), scene=$('scene'), zone=$('petZone'), rig=$('petRig'), shadow=$('petShadow'), bubble=$('speech');
+// The embedded page resizes to its content, so measure the hosting viewport.
+const viewport = window.parent === window ? window : window.frameElement?.ownerDocument.defaultView;
+if (viewport) {
+  const fitDesktopRoom = () => {
+    const extra = Math.min(260, Math.max(0, viewport.innerHeight - 880));
+    scene.style.setProperty('--desktop-room-extra', `${extra}px`);
+  };
+  fitDesktopRoom();
+  viewport.addEventListener('resize', fitDesktopRoom);
+  window.addEventListener('pagehide', () => viewport.removeEventListener('resize', fitDesktopRoom), {once:true});
+}
 const letter = $('dedicationLetter');
 const durationDialog = $('pomodoroSettings');
 function bindPopup(popup, trigger, prepare) {
