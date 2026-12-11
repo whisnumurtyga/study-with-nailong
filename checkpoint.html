@@ -112,7 +112,7 @@
     .glass-ripple{position:absolute;z-index:6;width:42px;height:42px;border:2px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px #9b7b4e80,inset 0 0 0 1px #9b7b4e55;translate:-50% -50%;pointer-events:none;animation:glass-ripple .52s ease-out both}
     @keyframes glass-ripple{from{scale:.22;opacity:.95}to{scale:1.2;opacity:0}}
     .new-pet[data-emotion="cry"]::before{content:"";position:absolute;top:39%;left:56%;width:3.2%;height:5%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#e0f8ff,#81cee3 72%,#68b8cd);animation:tear-drop 1.5s .8s ease-in both}
-    .new-pet[data-emotion="bump"]::before{content:"";position:absolute;top:18.8%;left:60.8%;width:8%;height:4.6%;border-radius:60% 55% 45% 40%;background:radial-gradient(ellipse at 49% 38%,#ffdc5d 4%,#f7c538 36%,#e5a22630 63%,#e5a22600 76%);transform:rotate(28deg)}
+    .new-pet[data-emotion="bump"]{filter:url(#forehead-bump)}
     @keyframes tear-drop{0%{opacity:0;transform:translateY(-20%) scale(.65)}25%{opacity:.85}85%,100%{opacity:0;transform:translateY(125%)}}
     @media(prefers-reduced-motion:reduce){
       .new-pet[data-emotion="cry"]::before{animation:none}
@@ -159,6 +159,14 @@
   </style>
 </head>
 <body>
+  <!-- The displacement map raises the forehead contour using the sprite's own pixels. -->
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <filter id="forehead-bump" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+      <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="displacement"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3CradialGradient id='b' gradientTransform='translate(65 20) scale(1 .8) translate(-65 -20)' gradientUnits='userSpaceOnUse' cx='65' cy='20' r='10'%3E%3Cstop stop-color='%2300ff80'/%3E%3Cstop offset='.5' stop-color='%2340bf80'/%3E%3Cstop offset='1' stop-color='%23808080'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23b)' d='M0 0h100v100H0z'/%3E%3C/svg%3E"/>
+      <feDisplacementMap in="SourceGraphic" in2="displacement" scale=".045" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
   <main class="shell">
     <h1>Study with Nailong</h1>
     <div class="workspace">
