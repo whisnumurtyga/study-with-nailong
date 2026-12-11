@@ -103,7 +103,12 @@
     .pet-shadow{transform:scale(var(--shadow-scale));opacity:var(--shadow-opacity);transition:opacity .2s}
     .new-pet{position:absolute;bottom:-6px;left:50%;height:118%;aspect-ratio:384 / 496;max-width:100%;translate:-50% var(--nailong-focus-shift,0px);scale:calc(var(--nailong-size) * var(--nailong-direction,1)) var(--nailong-size);transform-origin:50% 89%;pointer-events:none;background:url("other-assets/nailong-new-atlas.webp") no-repeat;background-size:600% 500%}
     .new-pet.extra-poses{background-image:url("other-assets/nailong-extra-atlas.webp");background-size:300% 400%}
-    .pose-btn[data-state="popcorn"]{grid-column:1 / -1}
+    .new-pet[data-emotion="cry"]::before,.new-pet[data-emotion="cry"]::after{content:"";position:absolute;top:39%;width:4%;height:6%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#d4f8ff,#74cee9 62%,#56b9da);animation:tear-drop 1.15s ease-in infinite}
+    .new-pet[data-emotion="cry"]::before{left:39%}
+    .new-pet[data-emotion="cry"]::after{left:57%;animation-delay:.28s}
+    .new-pet[data-emotion="bump"]::before{content:"";position:absolute;top:19%;left:64%;width:9%;height:5%;border-radius:55% 60% 44% 42%;background:radial-gradient(ellipse at 40% 22%,#ffe684,#f3a62f 78%);transform:rotate(22deg)}
+    @keyframes tear-drop{0%{opacity:0;transform:translateY(-25%) scale(.65)}25%{opacity:.9}85%,100%{opacity:0;transform:translateY(150%)}}
+    @media(prefers-reduced-motion:reduce){.new-pet[data-emotion="cry"]::before,.new-pet[data-emotion="cry"]::after{animation:none}}
     .sprite-lid{display:none;position:absolute;clip-path:inset(0 0 var(--lid-open,100%) 0);background:radial-gradient(ellipse,#ffca25 0 62%,#ffca2500 76%)}
     .sprite-lid::after{content:"";position:absolute;left:17%;right:17%;top:52%;height:14%;border-bottom:1.5px solid #855320;border-radius:0 0 50% 50%}
     .new-pet.blink-overlay .sprite-lid{display:block}
@@ -206,6 +211,13 @@
             <button class="pose-btn" type="button" data-state="stretch" aria-pressed="false"><span class="emoji" aria-hidden="true">☀️</span><span class="name">Selonjoran</span></button>
             <button class="pose-btn" type="button" data-state="tap" aria-pressed="false"><span class="emoji" aria-hidden="true">🐾</span><span class="name">Ketuk kaca</span></button>
             <button class="pose-btn" type="button" data-state="closeBook" aria-pressed="false"><span class="emoji" aria-hidden="true">📕</span><span class="name">Tutup buku</span></button>
+            <button class="pose-btn" type="button" data-state="ponderBook" aria-pressed="false"><span class="emoji" aria-hidden="true">🤔</span><span class="name">Mikir sambil baca</span></button>
+            <button class="pose-btn" type="button" data-state="settle" aria-pressed="false"><span class="emoji" aria-hidden="true">📖</span><span class="name">Cari posisi</span></button>
+            <button class="pose-btn" type="button" data-state="nodOff" aria-pressed="false"><span class="emoji" aria-hidden="true">😴</span><span class="name">Hampir ketiduran</span></button>
+            <button class="pose-btn" type="button" data-state="glanceTimer" aria-pressed="false"><span class="emoji" aria-hidden="true">⏱️</span><span class="name">Lirik timer</span></button>
+            <button class="pose-btn" type="button" data-state="cry" aria-pressed="false"><span class="emoji" aria-hidden="true">😢</span><span class="name">Menangis</span></button>
+            <button class="pose-btn" type="button" data-state="sad" aria-pressed="false"><span class="emoji" aria-hidden="true">🥺</span><span class="name">Sedih</span></button>
+            <button class="pose-btn" type="button" data-state="bump" aria-pressed="false"><span class="emoji" aria-hidden="true">🩹</span><span class="name">Benjol</span></button>
             <button class="pose-btn" type="button" data-state="popcorn" aria-pressed="false"><span class="emoji" aria-hidden="true">🍿</span><span class="name">Makan popcorn</span></button>
           </div>
           <div class="switch-line">
@@ -327,6 +339,12 @@ const newPoses = {
  tap:[[0,520],[30,260],[0,360],[30,460],[0,1500]],
  closeBook:[[9,550],[31,4550]],
  ponderBook:[[9,440],[32,3900],[9,440]],
+ settle:[[3,1800],[9,2700]],
+ nodOff:[[5,900],[24,660],[20,1200],[24,180],[0,1560]],
+ glanceTimer:[[29,650],[0,350],[21,180],[7,2450],[0,870]],
+ cry:[[5,5200]],
+ sad:[[5,1800],[24,450],[5,2750]],
+ bump:[[5,5100]],
  popcorn:[[33,1250],[34,600],[35,900],[33,850],[34,600],[35,1100],[33,1700]],
 };
 const newPoseDurations = Object.fromEntries(
@@ -388,10 +406,6 @@ const idleStories = [
     {pose:'wave', line:'Kalau butuh teman, aku di sini ya.'},
   ],
   [
-    {pose:'tired', line:'Duduk lama bikin aku ngantuk…'},
-    {pose:'jump', line:'Hop! Nah, melek lagi.'},
-  ],
-  [
     {pose:'review', line:'Hmm, bagian ini kok susah, ya?'},
     {pose:'look', line:'Coba baca lagi dari awal…'},
     {pose:'jump', line:'Aha! Aku ngerti sekarang!'},
@@ -401,16 +415,33 @@ const idleStories = [
     {pose:'wave', line:'Hai lagi!'},
     {pose:'waiting', line:'Oke, aku ikut tenang dulu.'},
   ],
-  [
-    {pose:'tap',line:'Tok, tok…'},
-    {pose:'waiting',line:'Aku masih di sini, kok.'},
-  ],
 ];
 let nextIdleGesture = performance.now() + idlePause();
 let idleRoutineIndex = -1;
 const contextualStories = {
  focusStart:[
   {pose:'wave',line:'Aku siap. Yuk, kita fokus.'},
+ ],
+ findSpot:[
+  {pose:'walkRight',line:'Sebelah sini… eh, kurang pas.'},
+  {pose:'walkLeft',line:'Nah, di sini baru enak.'},
+  {pose:'settle',line:'Udah nyaman. Kita mulai pelan-pelan, ya.'},
+ ],
+ quietStart:[
+  {pose:'review',line:'Oke, aku nyalain mode hening.'},
+  {pose:'wave',line:'Kalau butuh aku, aku di sini.'},
+  {pose:'focus',line:''},
+ ],
+ screenCheck:[
+  {pose:'look',line:''},
+  {pose:'walkRight',line:'Halo? Masih di situ?'},
+  {pose:'tap',line:'Tok, tok… aku di sini kalau kamu butuh teman.'},
+  {pose:'waiting',line:''},
+ ],
+ doze:[
+  {pose:'waiting',line:''},
+  {pose:'nodOff',line:'Sepi banget… jadi ngantuk.'},
+  {pose:'look',line:'Eh! Aku masih bangun, kok.'},
  ],
  dust:[
   {pose:'look',line:'Eh, apa tuh lewat?'},
@@ -427,6 +458,11 @@ const contextualStories = {
  ],
  ponder:[
   {pose:'ponderBook',line:'Hmm… aku pikirin bagian ini dulu.'},
+  {pose:'focus',line:''},
+ ],
+ focusStretch:[
+  {pose:'stretch',line:'Pundakku mulai pegal. Tarik napas dulu…'},
+  {pose:'focus',line:''},
  ],
  stretch:[
   {pose:'stretch',line:'Akhirnya kaki bisa istirahat.'},
@@ -434,6 +470,15 @@ const contextualStories = {
  finished:[
   {pose:'closeBook',line:'Bukunya tutup dulu. Kita selesai!'},
   {pose:'wave',line:'Kerja bagus hari ini.'},
+ ],
+ celebrate:[
+  {pose:'closeBook',line:'Sampai halaman terakhir buat sesi ini!'},
+  {pose:'jump',line:'Yeay, selesai juga!'},
+  {pose:'wave',line:'Keren, kamu bertahan sampai habis.'},
+ ],
+ quietFinish:[
+  {pose:'closeBook',line:'Fuh… kita udah fokus beberapa sesi.'},
+  {pose:'waiting',line:'Lemasin bahu dulu. Kamu udah kerja bagus.'},
  ],
  snack:[
   {pose:'look',line:'Hmm, ada cemilan nggak ya?'},
@@ -444,23 +489,33 @@ const contextualStories = {
   {pose:'sip',line:'Minum dulu, yuk.'},
  ],
  breakEnd:[
-  {pose:'waiting',line:'Sebentar lagi kita lanjut, ya.'},
+  {pose:'stretch',line:'Enak juga santai sebentar…'},
+  {pose:'glanceTimer',line:'Eh, waktu rehatnya hampir habis.'},
+  {pose:'waiting',line:'Mau lanjut fokus atau rehat lagi?'},
+ ],
+ screenTap:[
+  {pose:'cry',line:'Aduh! Aku kaget…'},
+  {pose:'sad',line:'Pelan-pelan, ya. Aku masih di sini.'},
+  {pose:'bump',line:'Ada benjol kecil. Aku istirahat sebentar, ya.'},
  ],
 };
 const sessionStories = {
  focus:[
-  {at:.22,steps:contextualStories.ponder},
-  {at:.46,steps:contextualStories.note},
-  {at:.72,steps:contextualStories.focus},
+  {at:duration => duration >= 25 * 60_000 ? 10 * 60_000 : duration * .22,steps:contextualStories.ponder},
+  {at:duration => duration * .44,steps:contextualStories.note},
+  {at:duration => duration * .50,steps:contextualStories.focus},
+  {at:duration => duration - 6 * 60_000,minimum:25 * 60_000,steps:contextualStories.focusStretch},
  ],
  break:[
-  {at:.20,steps:contextualStories.hydrate},
-  {at:.46,steps:contextualStories.snack},
-  {at:.78,steps:contextualStories.breakEnd},
+  {at:duration => duration * .18,steps:contextualStories.hydrate},
+  {at:duration => Math.min(110_000, duration * .36),steps:contextualStories.snack},
+  {at:duration => Math.max(duration - 60_000, duration * .65),steps:contextualStories.breakEnd},
  ],
 };
 const dustDelay = () => 360_000 + Math.random() * 30_000;
 let nextDustStory = performance.now() + dustDelay();
+let nextScreenCheck = performance.now() + 180_000;
+let nextDoze = performance.now() + 600_000;
 let activeStory = null;
 let returnPose = 'idle';
 const manualPoseIdleDelay = 30_000;
@@ -474,6 +529,12 @@ Object.assign(states, {
  tap:{title:'Ketuk kaca',subtitle:'Mengetuk layar pelan',emoji:'🐾',bubble:'Tok, tok…',once:true},
  closeBook:{title:'Tutup buku',subtitle:'Memeluk buku setelah belajar',emoji:'📕',bubble:'Sampai halaman berikutnya.',once:true},
  ponderBook:{title:'Mikir sambil baca',subtitle:'Mencerna bacaan sebentar',emoji:'🤔',bubble:'Hmm… aku pikirin bagian ini dulu.',once:true},
+ settle:{...states.focus,title:'Cari posisi nyaman',once:true},
+ nodOff:{...states.tired,title:'Hampir ketiduran',emoji:'😴',bubble:'Eh… aku masih bangun, kok.',once:true},
+ glanceTimer:{...states.look,title:'Lirik timer',emoji:'⏱️',bubble:'Sisa waktunya berapa, ya?',once:true},
+ cry:{title:'Menangis',subtitle:'Kaget karena kaca diketuk',emoji:'😢',bubble:'Aduh! Aku kaget…',once:true},
+ sad:{title:'Sedih',subtitle:'Menunggu sampai lebih tenang',emoji:'🥺',bubble:'Pelan-pelan, ya. Aku masih di sini.',once:true},
+ bump:{title:'Benjol',subtitle:'Nailong rehat sebentar',emoji:'🩹',bubble:'Ada benjol kecil. Aku istirahat sebentar, ya.',once:true},
  popcorn:{title:'Makan popcorn',subtitle:'Ngemil sambil istirahat',emoji:'🍿',bubble:'Kriuk… pas banget buat rehat.',once:true},
 });
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
@@ -483,6 +544,8 @@ function pose(name, {returnTo, ambient = false, duration} = {}){
  const now = performance.now();
  current = name;
  stateAt = now;
+ newPet.dataset.emotion = name;
+ if (now - blinkStartedAt > 380) nextBlinkAt = Math.min(nextBlinkAt, now + 650);
  returnPose = returnTo ?? 'idle';
  const poseDuration = duration ?? newPoseDurations[name];
  timeoutAt = returnTo || states[name].once
@@ -545,7 +608,7 @@ function renderNewPose(now, elapsed) {
  let sprite = frameAt(newPoses[current], elapsed);
  if (now >= nextBlinkAt && !document.hidden) {
   blinkStartedAt = now;
-  nextBlinkAt = now + 2400 + Math.random() * 3100;
+  nextBlinkAt = now + (current === 'wave' ? 1000 : 2400 + Math.random() * 3100);
  }
  const blinkAge = now - blinkStartedAt;
  if (current === 'idle' && blinkAge < 230) sprite = frameAt(blinkFrames, blinkAge);
@@ -577,9 +640,15 @@ function animate(now){
  }
  if(!activeStory && current==='idle' && pomodoroMode==='focus' && pomodoroEnd===null &&
     pomodoroRemaining===pomodoroSessionDuration && !document.hidden && !letter.open && !durationDialog.open){
-   if (now >= nextDustStory) {
+   if (now >= nextDoze) {
+     nextDoze = Infinity;
+     startStory(contextualStories.doze, 'idle');
+   } else if (now >= nextDustStory) {
      nextDustStory = Infinity;
      startStory(contextualStories.dust, 'idle');
+   } else if (now >= nextScreenCheck) {
+     nextScreenCheck = Infinity;
+     startStory(contextualStories.screenCheck, 'idle');
    } else if (now >= nextIdleGesture) {
      const offset = 1 + Math.floor(Math.random() * (idleStories.length - 1));
      idleRoutineIndex = (idleRoutineIndex + offset) % idleStories.length;
@@ -592,6 +661,8 @@ function animate(now){
   y=-2.8*Math.sin(t*2.15);rotation=.9*Math.sin(t*1.22);sx=1+.006*Math.sin(t*2.2+1.2);sy=1+.010*Math.sin(t*2.15);
   if(current==='review'||current==='waiting'){rotation=1.45*Math.sin(t*1.0);y=-1.7*Math.sin(t*1.5);}
   if(current==='tired'){y=4+1.5*Math.sin(t*1.25);rotation=1.2*Math.sin(t*.78);sy=.966+.009*Math.sin(t*1.3);}
+  if (current === 'cry') rotation += 1.4 * Math.sin(age * 11) * Math.max(.25, 1 - age / 5);
+  if (current === 'sad' || current === 'bump') rotation -= 2;
   if(current==='wave'){rotation+=2.7*Math.sin(age*11);y-=2.4*Math.sin(age*8);}
   if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;const limit=dir===1?walkRightLimit:walkLeftLimit;x=dir*Math.min(age/2.6,1)*limit;rotation=2*Math.sin(age*10);}
   if(current==='jump'){
@@ -608,6 +679,17 @@ function animate(now){
    y = -4 * Math.abs(Math.sin(elapsed / newPoseDurations[current] * Math.PI * 2));
   }
   if (current === 'note') rotation += .65 * Math.sin(age * 9);
+  if (current === 'settle' && elapsed < 1800) rotation += 4 * Math.sin(elapsed / 1800 * Math.PI * 4);
+  if (current === 'nodOff') {
+   const dip = Math.min(1, elapsed / 2200, Math.max(0, (2920 - elapsed) / 260));
+   rotation += 8 * dip;
+   sy -= .06 * dip;
+  }
+  if (current === 'glanceTimer') {
+   const glance = Math.min(1, elapsed / 850, Math.max(0, (4000 - elapsed) / 500));
+   rotation -= 7 * glance;
+   y -= 5 * glance;
+  }
   if (current === 'sip') rotation += 1.7 * Math.sin(Math.PI * elapsed / newPoseDurations.sip);
   if (current === 'popcorn' && currentNewCell === 35) sy += .007 * Math.sin(age * 19);
   if (current === 'stretch') sy += .012 * Math.sin(Math.PI * elapsed / newPoseDurations.stretch);
@@ -632,14 +714,22 @@ function selectPose(name) {
   }
 }
 function extendSelectedPose() {
-  nextDustStory = performance.now() + dustDelay();
-  if (manualPoseExpiresAt) manualPoseExpiresAt = performance.now() + manualPoseIdleDelay;
+  const now = performance.now();
+  nextScreenCheck = now + 180_000;
+  nextDustStory = now + dustDelay();
+  nextDoze = now + 600_000;
+  if (manualPoseExpiresAt) manualPoseExpiresAt = now + manualPoseIdleDelay;
 }
 document.addEventListener('pointerdown', extendSelectedPose);
 document.addEventListener('keydown', extendSelectedPose);
 btns.forEach(b=>b.addEventListener('click',()=>selectPose(b.dataset.state)));
 $('resetPose').addEventListener('click',()=>pose('idle'));
 const greet=()=>selectPose('wave');zone.addEventListener('click',greet);zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();greet();}});
+scene.addEventListener('click', event => {
+  if (zone.contains(event.target) || ['cry','sad','bump'].includes(current)) return;
+  const returnTo = pomodoroEnd !== null && pomodoroMode === 'focus' ? 'focus' : 'idle';
+  startStory(contextualStories.screenTap, returnTo);
+});
 const nailongSize = $('nailongSize');
 let walkLeftLimit = 50;
 let walkRightLimit = 50;
@@ -733,6 +823,9 @@ let pomodoroRemaining = pomodoroSessionDuration;
 let pomodoroEnd = null;
 let pomodoroTick = null;
 let nextSessionStory = 0;
+let completedFocusSessions = 0;
+let lastFocusStartDay = '';
+let completedBreak = false;
 
 function renderPomodoro() {
   const seconds = Math.ceil(pomodoroRemaining / 1000);
@@ -766,8 +859,8 @@ function checkPomodoroStory() {
   const elapsed = pomodoroSessionDuration - pomodoroRemaining;
   const schedule = sessionStories[pomodoroMode];
   // If the tab was hidden for a while, use the latest scene instead of replaying a backlog.
-  const index = schedule.findLastIndex(({at,steps}, index) =>
-    index >= nextSessionStory && elapsed >= at * pomodoroSessionDuration &&
+  const index = schedule.findLastIndex(({at,minimum = 0,steps}, index) =>
+    index >= nextSessionStory && pomodoroSessionDuration >= minimum && elapsed >= at(pomodoroSessionDuration) &&
     pomodoroRemaining >= steps.reduce((total, step) => total + storyStepDuration(step), 600)
   );
   if (index < 0) return;
@@ -781,13 +874,20 @@ function updatePomodoro() {
   pomodoroRemaining = Math.max(0, pomodoroEnd - Date.now());
   if (pomodoroRemaining === 0) {
     const finishedFocus = pomodoroMode === 'focus';
+    const wasLongFocus = pomodoroSessionDuration >= 40 * 60_000;
+    completedBreak = !finishedFocus;
+    if (finishedFocus) completedFocusSessions += 1;
     setPomodoroMode(finishedFocus ? 'break' : 'focus');
     pomodoroStatus.textContent = finishedFocus
       ? '100% — Sesi fokus selesai. Waktunya istirahat.'
       : '100% — Istirahat selesai. Siap lanjut fokus?';
     pomodoroStatus.hidden = false;
     resetPomodoro();
-    if (finishedFocus) startStory(contextualStories.finished, 'idle');
+    if (finishedFocus) {
+      const ending = completedFocusSessions >= 3 ? 'quietFinish'
+        : completedFocusSessions === 1 || wasLongFocus ? 'celebrate' : 'finished';
+      startStory(contextualStories[ending], 'idle');
+    }
     else {
       pose('idle');
       say('Aku siap lanjut kalau kamu sudah siap.');
@@ -804,7 +904,12 @@ pomodoroToggle.addEventListener('click', () => {
   if (pomodoroEnd === null) {
     if (pomodoroRemaining === pomodoroSessionDuration) {
       if (pomodoroMode === 'focus') {
-        startStory(contextualStories.focusStart, 'focus');
+        const today = new Date().toDateString();
+        const opening = completedBreak || pomodoroSessionDuration >= 40 * 60_000 ? 'quietStart'
+          : lastFocusStartDay !== today ? 'findSpot' : 'focusStart';
+        lastFocusStartDay = today;
+        completedBreak = false;
+        startStory(contextualStories[opening], 'focus');
       } else {
         startStory(contextualStories.stretch, 'idle');
       }
