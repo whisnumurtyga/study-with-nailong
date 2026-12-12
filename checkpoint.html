@@ -111,18 +111,23 @@
     }
     .glass-ripple{position:absolute;z-index:6;width:42px;height:42px;border:2px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px #9b7b4e80,inset 0 0 0 1px #9b7b4e55;translate:-50% -50%;pointer-events:none;animation:glass-ripple .52s ease-out both}
     @keyframes glass-ripple{from{scale:.22;opacity:.95}to{scale:1.2;opacity:0}}
-    .new-pet[data-emotion="cry"]::before{content:"";position:absolute;top:39%;left:56%;width:3.2%;height:5%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#e0f8ff,#81cee3 72%,#68b8cd);animation:tear-drop 1.5s .8s ease-in both}
-    .new-pet[data-emotion="bump"]::before,.new-pet[data-emotion="bump"]::after{
+    .sprite-tear{display:none;position:absolute;top:39%;left:var(--tear-left);width:3.2%;height:5%;border-radius:55% 45% 65% 45%;background:linear-gradient(145deg,#e0f8ff,#81cee3 72%,#68b8cd)}
+    .sprite-tear:nth-of-type(4n + 1){--tear-left:36%;--tear-drift:-110%;--tear-delay:.1s}
+    .sprite-tear:nth-of-type(4n + 2){--tear-left:39%;--tear-drift:-35%;--tear-delay:.49s}
+    .sprite-tear:nth-of-type(4n + 3){--tear-left:55%;--tear-drift:35%;--tear-delay:.34s}
+    .sprite-tear:nth-of-type(4n){--tear-left:58%;--tear-drift:110%;--tear-delay:.7s}
+    .new-pet[data-emotion="cry"] .sprite-tear{display:block;animation:tear-drop .95s var(--tear-delay) ease-in infinite both}
+    .new-pet[data-emotion="bandage"]::before,.new-pet[data-emotion="bandage"]::after{
       content:"";position:absolute;left:65%;top:45%;width:9%;height:2.9%;border-radius:28%;
       border:1px solid #b6815f55;box-shadow:0 1px 2px #80532138;
       background:radial-gradient(circle,#b7805c68 0 15%,transparent 28%) 0 0 / 4px 4px,
         linear-gradient(90deg,#edbf96 0 32%,#f9d9b5 32% 68%,#edbf96 68%);
       transform:translate(-50%,-50%) rotate(-76deg)
     }
-    .new-pet[data-emotion="bump"]::after{transform:translate(-50%,-50%) rotate(-15deg)}
-    @keyframes tear-drop{0%{opacity:0;transform:translateY(-20%) scale(.65)}25%{opacity:.85}85%,100%{opacity:0;transform:translateY(125%)}}
+    .new-pet[data-emotion="bandage"]::after{transform:translate(-50%,-50%) rotate(-15deg)}
+    @keyframes tear-drop{0%{opacity:0;transform:translateY(-20%) scale(.65)}22%{opacity:.92}66%{opacity:.82}100%{opacity:0;transform:translate(var(--tear-drift),160%) scale(.85)}}
     @media(prefers-reduced-motion:reduce){
-      .new-pet[data-emotion="cry"]::before{animation:none}
+      .new-pet[data-emotion="cry"] .sprite-tear{animation:none}
       .glass-ripple{animation:glass-fade .25s ease-out both}
       @keyframes glass-fade{from{opacity:.8}to{opacity:0}}
     }
@@ -180,7 +185,7 @@
           <div class="desk"></div><div class="laptop"></div>
           <div class="plant"><span class="stem"></span><span class="leaf"></span><span class="leaf two"></span><span class="leaf three"></span><span class="pot"></span></div>
           <div class="speech" id="speech" hidden></div>
-          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span><span class="pet-hit-area"></span></div></div></div>
+          <div class="pet-zone" role="button" tabindex="0" aria-label="Klik Nailong untuk melambaikan tangan" id="petZone"><div class="pet-shadow" id="petShadow"></div><div class="pet-rig" id="petRig"><div class="new-pet" id="newPet" aria-hidden="true"><span class="sprite-lid"></span><span class="sprite-lid"></span><span class="pet-hit-area"></span><i class="sprite-tear"></i><i class="sprite-tear"></i><i class="sprite-tear"></i><i class="sprite-tear"></i></div></div></div>
         </div>
         <div class="scene-footer"><div class="stat-line"><span class="round-icon" id="stateIcon">☀️</span><div class="state-text"><b id="stateName">Idle</b><span id="stateDescription">Nailong lagi santai</span></div></div></div>
       </section>
@@ -234,7 +239,7 @@
             <button class="pose-btn" type="button" data-state="glanceTimer" aria-pressed="false"><span class="emoji" aria-hidden="true">⏱️</span><span class="name">Lirik timer</span></button>
             <button class="pose-btn" type="button" data-state="cry" aria-pressed="false"><span class="emoji" aria-hidden="true">😢</span><span class="name">Menangis</span></button>
             <button class="pose-btn" type="button" data-state="sad" aria-pressed="false"><span class="emoji" aria-hidden="true">🥺</span><span class="name">Sedih</span></button>
-            <button class="pose-btn" type="button" data-state="bump" aria-pressed="false"><span class="emoji" aria-hidden="true">🩹</span><span class="name">Pakai plester</span></button>
+            <button class="pose-btn" type="button" data-state="bandage" aria-pressed="false"><span class="emoji" aria-hidden="true">🩹</span><span class="name">Pakai plester</span></button>
             <button class="pose-btn" type="button" data-state="popcorn" aria-pressed="false"><span class="emoji" aria-hidden="true">🍿</span><span class="name">Makan popcorn</span></button>
           </div>
           <div class="switch-line">
@@ -362,7 +367,7 @@ const newPoses = {
  bonk:[[0,430],[1,170],[5,3400]],
  cry:[[5,5000]],
  sad:[[5,1800],[24,450],[5,2750]],
- bump:[[5,5000]],
+ bandage:[[5,5000]],
  popcorn:[[33,1250],[34,600],[35,900],[33,850],[34,600],[35,1100],[33,1700]],
 };
 const newPoseDurations = Object.fromEntries(
@@ -514,7 +519,7 @@ const contextualStories = {
  screenTap:[
   {pose:'bonk',line:'Eh—bonk!',lineDelay:430},
   {pose:'cry',line:''},
-  {pose:'bump',line:'Pelan-pelan dong… jidatku ikut kaget.'},
+  {pose:'bandage',line:'Pelan-pelan dong… jidatku ikut kaget.'},
   {pose:'wave',line:'Aku dadah dari sini aja deh.'},
  ],
 };
@@ -554,7 +559,7 @@ Object.assign(states, {
  bonk:{title:'Kejedot',subtitle:'Kaget waktu mendekati kaca',emoji:'💫',bubble:'Eh—bonk!',once:true},
  cry:{title:'Menangis',subtitle:'Berkaca-kaca karena kaget',emoji:'😢',bubble:'',once:true},
  sad:{title:'Sedih',subtitle:'Menunggu sampai lebih tenang',emoji:'🥺',bubble:'Pelan-pelan dong…',once:true},
- bump:{title:'Pakai plester',subtitle:'Mulai tenang lagi',emoji:'🩹',bubble:'Pelan-pelan dong… jidatku ikut kaget.',once:true},
+ bandage:{title:'Pakai plester',subtitle:'Mulai tenang lagi',emoji:'🩹',bubble:'Pelan-pelan dong… jidatku ikut kaget.',once:true},
  popcorn:{title:'Makan popcorn',subtitle:'Ngemil sambil istirahat',emoji:'🍿',bubble:'Kriuk… pas banget buat rehat.',once:true},
 });
 function say(s){bubble.hidden=!s;bubble.textContent=s;if(!s)return;bubble.classList.remove('bubble-pop');void bubble.offsetWidth;bubble.classList.add('bubble-pop');}
@@ -695,7 +700,7 @@ function animate(now){
    sy += .05 * lean - .07 * recoil;
   }
   if (current === 'cry') rotation += 1.4 * Math.sin(age * 11) * Math.max(.25, 1 - age / 5);
-  if (current === 'sad' || current === 'bump') rotation -= 2;
+  if (current === 'sad' || current === 'bandage') rotation -= 2;
   if(current==='wave'){rotation+=2.7*Math.sin(age*11);y-=2.4*Math.sin(age*8);}
   if(current==='walkLeft'||current==='walkRight'){const dir=current==='walkRight'?1:-1;const limit=dir===1?walkRightLimit:walkLeftLimit;x=dir*Math.min(age/2.6,1)*limit;rotation=2*Math.sin(age*10);}
   if(current==='jump'){
